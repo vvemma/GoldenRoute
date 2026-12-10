@@ -5,9 +5,11 @@
 //! 단위는 모두 초. P_resource 는 필수 자원이 없으면 무한대라서 그 병원은 후보에서 빠진다.
 
 use petgraph::graph::NodeIndex;
+use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum Capability {
     Ct,
     Mri,
@@ -19,7 +21,8 @@ pub enum Capability {
     Cardiologist,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Symptom {
     CardiacArrest,
     Stroke,
@@ -161,5 +164,29 @@ mod tests {
             symptom: Symptom::General,
         };
         assert!(cost(Weights::default(), 100.0, &h, &p).is_infinite());
+    }
+
+    #[test]
+    fn capability_names_use_screaming_snake_case() {
+        let expected = [
+            (Capability::Ct, "CT"),
+            (Capability::Mri, "MRI"),
+            (Capability::Angiography, "ANGIOGRAPHY"),
+            (Capability::Ecmo, "ECMO"),
+            (Capability::Ventilator, "VENTILATOR"),
+            (Capability::TraumaSurgeon, "TRAUMA_SURGEON"),
+            (Capability::Neurosurgeon, "NEUROSURGEON"),
+            (Capability::Cardiologist, "CARDIOLOGIST"),
+        ];
+        for (capability, name) in expected {
+            assert_eq!(
+                serde_json::to_string(&capability).unwrap(),
+                format!("\"{name}\"")
+            );
+            assert_eq!(
+                serde_json::from_str::<Capability>(&format!("\"{name}\"")).unwrap(),
+                capability
+            );
+        }
     }
 }

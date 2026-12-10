@@ -18,7 +18,7 @@
 docker compose up -d
 ```
 
-상태 서비스까지 함께:
+상태 서비스와 엔진 HTTP 서비스까지 함께:
 
 ```powershell
 docker compose --profile app up -d --build
@@ -73,6 +73,23 @@ http://localhost:5173 을 연다. 백엔드 없이 화면만 볼 때는 http://l
 
 응답에는 그 호출에서 일어난 모든 전이(TTL 만료 회수·대기열 승계 포함)가 `transitions` 로 담긴다.
 
+## 엔진 API
+
+`docker compose --profile app up -d --build` 로 포트 8090 에서 실행한다.
+기본 도로망은 서울 크기의 합성 격자이며, `OSM_PBF` 환경 변수에 PBF 파일 경로를 지정하면 시작할 때 적재한다(컨테이너에서는 파일을 마운트해야 한다).
+
+| 메서드 | 경로 | 설명 |
+| --- | --- | --- |
+| `GET` | `/healthz` | 서비스 상태 |
+| `POST` | `/rank` | 좌표와 환자·병원 현황으로 비용 순위 및 최단 주행시간 baseline 산정 |
+
+`/rank` 요청은 `from` (`lat`, `lng`), `ktas` (1~5), `symptom` (`cardiac_arrest`, `stroke`, `major_trauma`, `stemi`, `general`), `hospitals` 배열을 받는다.
+병원에는 `id`, `lat`, `lng`, `availableBeds`, `waiting`, `meanServiceS`, `servers`, `capabilities` 를 지정한다.
+자원 이름은 `CT`, `MRI`, `ANGIOGRAPHY`, `ECMO`, `VENTILATOR`, `TRAUMA_SURGEON`, `NEUROSURGEON`, `CARDIOLOGIST` 이다.
+선택적 `weights` 는 `drive`, `wait` 를 모두 지정하며 기본값은 각각 1이다.
+응답은 비용 오름차순 `candidates` (`hospitalId`, `driveS`, `waitS`, `cost`), 병상·자원을 무시한 `baseline` (`hospitalId`, `driveS`, 도달 가능한 병원이 없으면 `null`), `elapsedMs` 를 포함한다.
+잘못된 입력에는 이유와 함께 HTTP 400 을 반환한다.
+
 ## 로드맵 대비 현재 위치
 
 - [x] 모노레포 뼈대, 로컬 인프라
@@ -84,6 +101,7 @@ http://localhost:5173 을 연다. 백엔드 없이 화면만 볼 때는 http://l
 - [x] Redpanda 연동: `hospital.events`·`dispatch.events`·`telemetry.gps` 소비 → 노쇼 워커, `bed.events` 발행, `telemsim` 종단 간 검증
 - [x] 대시보드 실데이터 연결: stated SSE 게이트웨이(`/stream`) + 병원 현황 API, 실시간 부하 생성기 `fleetsim`
 - [x] `bed.events` 아웃박스(Redis Stream) — 프로세스가 죽어도 전이 유실 없음, 동시 배차 1,000건 p99 ≈ 100ms
-- [ ] 엔진 HTTP/gRPC 서비스화, CH/CCH
+- [x] 엔진 HTTP 서비스 `engined` (`POST /rank`)
+- [ ] 엔진 gRPC 서비스화, CH/CCH
 - [x] 시나리오 생성기, A/B 비교 시뮬레이터 `cmd/absim` — 실제 Lua 상태 머신으로 Baseline 과 비교, 결과는 [`docs/ab-simulation.md`](docs/ab-simulation.md)
 - [x] 상태 지연·선점 위반 민감도 실험 — 보고 30분 지연·위반 30% 에서도 재이송률 40% → 14%
