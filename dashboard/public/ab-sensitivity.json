@@ -1,0 +1,2411 @@
+{
+  "scenario": "야간 포화",
+  "seeds": 10,
+  "baseline": [
+    {
+      "strategy": "baseline",
+      "transports": 182,
+      "redirectRate": 0.43956043956043955,
+      "redirectsMean": 0.9615384615384616,
+      "goldenRate": {
+        "cardiac_arrest": 0.45454545454545453,
+        "major_trauma": 0.7222222222222222,
+        "stemi": 0.7,
+        "stroke": 0.5294117647058824
+      },
+      "goldenAll": 0.6071428571428571,
+      "toTreatP50": 1375380956661,
+      "toTreatP90": 4213726523829,
+      "doorWaitMean": 18601049345,
+      "walkInsRefused": 115
+    },
+    {
+      "strategy": "baseline",
+      "transports": 163,
+      "redirectRate": 0.3558282208588957,
+      "redirectsMean": 0.6196319018404908,
+      "goldenRate": {
+        "cardiac_arrest": 0.6666666666666666,
+        "major_trauma": 0.75,
+        "stemi": 0.8333333333333334,
+        "stroke": 0.6363636363636364
+      },
+      "goldenAll": 0.7192982456140351,
+      "toTreatP50": 1291180064775,
+      "toTreatP90": 3065238733902,
+      "doorWaitMean": 16531521965,
+      "walkInsRefused": 91
+    },
+    {
+      "strategy": "baseline",
+      "transports": 161,
+      "redirectRate": 0.42857142857142855,
+      "redirectsMean": 0.782608695652174,
+      "goldenRate": {
+        "cardiac_arrest": 0.4444444444444444,
+        "major_trauma": 0.75,
+        "stemi": 0.6,
+        "stroke": 0.4375
+      },
+      "goldenAll": 0.5476190476190477,
+      "toTreatP50": 1333065566219,
+      "toTreatP90": 3439880492194,
+      "doorWaitMean": 13839671515,
+      "walkInsRefused": 88
+    },
+    {
+      "strategy": "baseline",
+      "transports": 168,
+      "redirectRate": 0.375,
+      "redirectsMean": 0.6666666666666666,
+      "goldenRate": {
+        "cardiac_arrest": 0.5714285714285714,
+        "major_trauma": 0.9090909090909091,
+        "stemi": 0.5714285714285714,
+        "stroke": 0.5
+      },
+      "goldenAll": 0.6923076923076923,
+      "toTreatP50": 1320430840857,
+      "toTreatP90": 3429246378429,
+      "doorWaitMean": 4335203415,
+      "walkInsRefused": 77
+    },
+    {
+      "strategy": "baseline",
+      "transports": 161,
+      "redirectRate": 0.40993788819875776,
+      "redirectsMean": 0.8571428571428571,
+      "goldenRate": {
+        "cardiac_arrest": 0.8571428571428571,
+        "major_trauma": 0.5,
+        "stemi": 0.4666666666666667,
+        "stroke": 0.5384615384615384
+      },
+      "goldenAll": 0.5471698113207547,
+      "toTreatP50": 1322164945438,
+      "toTreatP90": 3816002212793,
+      "doorWaitMean": 15695259457,
+      "walkInsRefused": 101
+    },
+    {
+      "strategy": "baseline",
+      "transports": 166,
+      "redirectRate": 0.43373493975903615,
+      "redirectsMean": 1.0542168674698795,
+      "goldenRate": {
+        "cardiac_arrest": 0.5714285714285714,
+        "major_trauma": 0.7058823529411765,
+        "stemi": 0.5,
+        "stroke": 0.7142857142857143
+      },
+      "goldenAll": 0.64,
+      "toTreatP50": 1400516787597,
+      "toTreatP90": 4272237541421,
+      "doorWaitMean": 36576830434,
+      "walkInsRefused": 133
+    },
+    {
+      "strategy": "baseline",
+      "transports": 155,
+      "redirectRate": 0.38064516129032255,
+      "redirectsMean": 0.6129032258064516,
+      "goldenRate": {
+        "cardiac_arrest": 0.5,
+        "major_trauma": 0.7777777777777778,
+        "stemi": 0.4,
+        "stroke": 0.631578947368421
+      },
+      "goldenAll": 0.6590909090909091,
+      "toTreatP50": 1338595003867,
+      "toTreatP90": 3433132374278,
+      "doorWaitMean": 0,
+      "walkInsRefused": 76
+    },
+    {
+      "strategy": "baseline",
+      "transports": 174,
+      "redirectRate": 0.47701149425287354,
+      "redirectsMean": 1.0459770114942528,
+      "goldenRate": {
+        "cardiac_arrest": 0.5,
+        "major_trauma": 0.7894736842105263,
+        "stemi": 0.5714285714285714,
+        "stroke": 0.5384615384615384
+      },
+      "goldenAll": 0.6444444444444445,
+      "toTreatP50": 1538241668521,
+      "toTreatP90": 4284870365974,
+      "doorWaitMean": 15786323846,
+      "walkInsRefused": 90
+    },
+    {
+      "strategy": "baseline",
+      "transports": 165,
+      "redirectRate": 0.42424242424242425,
+      "redirectsMean": 0.8666666666666667,
+      "goldenRate": {
+        "cardiac_arrest": 0.8,
+        "major_trauma": 0.6666666666666666,
+        "stemi": 0.3333333333333333,
+        "stroke": 0.6666666666666666
+      },
+      "goldenAll": 0.6363636363636364,
+      "toTreatP50": 1457494305201,
+      "toTreatP90": 3918325494813,
+      "doorWaitMean": 9488796051,
+      "walkInsRefused": 106
+    },
+    {
+      "strategy": "baseline",
+      "transports": 177,
+      "redirectRate": 0.3728813559322034,
+      "redirectsMean": 0.6440677966101694,
+      "goldenRate": {
+        "cardiac_arrest": 0.8,
+        "major_trauma": 0.9090909090909091,
+        "stemi": 0,
+        "stroke": 0.8571428571428571
+      },
+      "goldenAll": 0.7272727272727273,
+      "toTreatP50": 1295133560030,
+      "toTreatP90": 3103680199240,
+      "doorWaitMean": 11676423100,
+      "walkInsRefused": 80
+    }
+  ],
+  "results": [
+    {
+      "reportLagMinutes": 0,
+      "violationRate": 0,
+      "goldenroute": [
+        {
+          "strategy": "goldenroute",
+          "transports": 182,
+          "redirectRate": 0,
+          "redirectsMean": 0,
+          "goldenRate": {
+            "cardiac_arrest": 0.7272727272727273,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.8823529411764706
+          },
+          "goldenAll": 0.875,
+          "toTreatP50": 1343808599969,
+          "toTreatP90": 2088639346526,
+          "doorWaitMean": 0,
+          "walkInsRefused": 125,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 163,
+          "redirectRate": 0,
+          "redirectsMean": 0,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.9545454545454546
+          },
+          "goldenAll": 0.9824561403508771,
+          "toTreatP50": 1237352135545,
+          "toTreatP90": 1774726158387,
+          "doorWaitMean": 0,
+          "walkInsRefused": 89,
+          "cancelReleases": 4
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0,
+          "redirectsMean": 0,
+          "goldenRate": {
+            "cardiac_arrest": 0.8888888888888888,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.875
+          },
+          "goldenAll": 0.9285714285714286,
+          "toTreatP50": 1191033585163,
+          "toTreatP90": 1799752847805,
+          "doorWaitMean": 0,
+          "walkInsRefused": 98,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 168,
+          "redirectRate": 0,
+          "redirectsMean": 0,
+          "goldenRate": {
+            "cardiac_arrest": 0.8571428571428571,
+            "major_trauma": 0.9545454545454546,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.6875
+          },
+          "goldenAll": 0.8461538461538461,
+          "toTreatP50": 1264394741776,
+          "toTreatP90": 2049261240258,
+          "doorWaitMean": 0,
+          "walkInsRefused": 84,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0,
+          "redirectsMean": 0,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.7333333333333333,
+            "stroke": 0.6153846153846154
+          },
+          "goldenAll": 0.8301886792452831,
+          "toTreatP50": 1249338967823,
+          "toTreatP90": 1983064947653,
+          "doorWaitMean": 0,
+          "walkInsRefused": 113,
+          "cancelReleases": 9
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 166,
+          "redirectRate": 0,
+          "redirectsMean": 0,
+          "goldenRate": {
+            "cardiac_arrest": 0.7142857142857143,
+            "major_trauma": 0.9411764705882353,
+            "stemi": 0.9166666666666666,
+            "stroke": 0.9285714285714286
+          },
+          "goldenAll": 0.9,
+          "toTreatP50": 1378626861427,
+          "toTreatP90": 1941935030896,
+          "doorWaitMean": 0,
+          "walkInsRefused": 148,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 155,
+          "redirectRate": 0,
+          "redirectsMean": 0,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.8421052631578947
+          },
+          "goldenAll": 0.9090909090909091,
+          "toTreatP50": 1250996082405,
+          "toTreatP90": 1823086067288,
+          "doorWaitMean": 0,
+          "walkInsRefused": 67,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 174,
+          "redirectRate": 0,
+          "redirectsMean": 0,
+          "goldenRate": {
+            "cardiac_arrest": 0.8333333333333334,
+            "major_trauma": 1,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.9230769230769231
+          },
+          "goldenAll": 0.9333333333333333,
+          "toTreatP50": 1266075794954,
+          "toTreatP90": 1837185387331,
+          "doorWaitMean": 0,
+          "walkInsRefused": 96,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 165,
+          "redirectRate": 0,
+          "redirectsMean": 0,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.8333333333333334,
+            "stroke": 0.6666666666666666
+          },
+          "goldenAll": 0.8409090909090909,
+          "toTreatP50": 1314594410736,
+          "toTreatP90": 1902827113212,
+          "doorWaitMean": 0,
+          "walkInsRefused": 99,
+          "cancelReleases": 7
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 177,
+          "redirectRate": 0,
+          "redirectsMean": 0,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.5714285714285714,
+            "stroke": 0.8571428571428571
+          },
+          "goldenAll": 0.8636363636363636,
+          "toTreatP50": 1248596799733,
+          "toTreatP90": 1876195180406,
+          "doorWaitMean": 0,
+          "walkInsRefused": 89,
+          "cancelReleases": 7
+        }
+      ]
+    },
+    {
+      "reportLagMinutes": 0,
+      "violationRate": 0.1,
+      "goldenroute": [
+        {
+          "strategy": "goldenroute",
+          "transports": 182,
+          "redirectRate": 0.005494505494505495,
+          "redirectsMean": 0.005494505494505495,
+          "goldenRate": {
+            "cardiac_arrest": 0.8181818181818182,
+            "major_trauma": 1,
+            "stemi": 0.7,
+            "stroke": 0.9411764705882353
+          },
+          "goldenAll": 0.8928571428571429,
+          "toTreatP50": 1338154285098,
+          "toTreatP90": 2059112477018,
+          "doorWaitMean": 0,
+          "walkInsRefused": 125,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 163,
+          "redirectRate": 0,
+          "redirectsMean": 0,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.9545454545454546
+          },
+          "goldenAll": 0.9824561403508771,
+          "toTreatP50": 1237352135545,
+          "toTreatP90": 1774726158387,
+          "doorWaitMean": 0,
+          "walkInsRefused": 89,
+          "cancelReleases": 4
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.006211180124223602,
+          "redirectsMean": 0.006211180124223602,
+          "goldenRate": {
+            "cardiac_arrest": 0.8888888888888888,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.875
+          },
+          "goldenAll": 0.9285714285714286,
+          "toTreatP50": 1199962612576,
+          "toTreatP90": 1799752847805,
+          "doorWaitMean": 0,
+          "walkInsRefused": 95,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 168,
+          "redirectRate": 0.03571428571428571,
+          "redirectsMean": 0.03571428571428571,
+          "goldenRate": {
+            "cardiac_arrest": 0.8571428571428571,
+            "major_trauma": 0.9545454545454546,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.6875
+          },
+          "goldenAll": 0.8461538461538461,
+          "toTreatP50": 1234508531313,
+          "toTreatP90": 2098198961745,
+          "doorWaitMean": 0,
+          "walkInsRefused": 79,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.006211180124223602,
+          "redirectsMean": 0.006211180124223602,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.6153846153846154
+          },
+          "goldenAll": 0.8490566037735849,
+          "toTreatP50": 1252188568813,
+          "toTreatP90": 1978140012148,
+          "doorWaitMean": 0,
+          "walkInsRefused": 112,
+          "cancelReleases": 9
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 166,
+          "redirectRate": 0.024096385542168676,
+          "redirectsMean": 0.024096385542168676,
+          "goldenRate": {
+            "cardiac_arrest": 0.7142857142857143,
+            "major_trauma": 0.9411764705882353,
+            "stemi": 0.8333333333333334,
+            "stroke": 1
+          },
+          "goldenAll": 0.9,
+          "toTreatP50": 1402136597649,
+          "toTreatP90": 2096443132512,
+          "doorWaitMean": 0,
+          "walkInsRefused": 147,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 155,
+          "redirectRate": 0.0064516129032258064,
+          "redirectsMean": 0.0064516129032258064,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.8421052631578947
+          },
+          "goldenAll": 0.9090909090909091,
+          "toTreatP50": 1250996082405,
+          "toTreatP90": 1844660096938,
+          "doorWaitMean": 0,
+          "walkInsRefused": 66,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 174,
+          "redirectRate": 0.011494252873563218,
+          "redirectsMean": 0.011494252873563218,
+          "goldenRate": {
+            "cardiac_arrest": 0.6666666666666666,
+            "major_trauma": 0.9473684210526315,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.9230769230769231
+          },
+          "goldenAll": 0.8888888888888888,
+          "toTreatP50": 1269591099837,
+          "toTreatP90": 1867711830153,
+          "doorWaitMean": 0,
+          "walkInsRefused": 95,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 165,
+          "redirectRate": 0.006060606060606061,
+          "redirectsMean": 0.006060606060606061,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.8333333333333334,
+            "stroke": 0.6
+          },
+          "goldenAll": 0.8181818181818182,
+          "toTreatP50": 1314594410736,
+          "toTreatP90": 1926140013745,
+          "doorWaitMean": 0,
+          "walkInsRefused": 101,
+          "cancelReleases": 7
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 177,
+          "redirectRate": 0.011299435028248588,
+          "redirectsMean": 0.011299435028248588,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.5714285714285714,
+            "stroke": 0.8095238095238095
+          },
+          "goldenAll": 0.8409090909090909,
+          "toTreatP50": 1276316330882,
+          "toTreatP90": 1975531699066,
+          "doorWaitMean": 1491945254,
+          "walkInsRefused": 86,
+          "cancelReleases": 7
+        }
+      ]
+    },
+    {
+      "reportLagMinutes": 0,
+      "violationRate": 0.3,
+      "goldenroute": [
+        {
+          "strategy": "goldenroute",
+          "transports": 182,
+          "redirectRate": 0.03296703296703297,
+          "redirectsMean": 0.03296703296703297,
+          "goldenRate": {
+            "cardiac_arrest": 0.45454545454545453,
+            "major_trauma": 1,
+            "stemi": 0.7,
+            "stroke": 0.8235294117647058
+          },
+          "goldenAll": 0.7857142857142857,
+          "toTreatP50": 1382963705186,
+          "toTreatP90": 2213657780919,
+          "doorWaitMean": 1472258524,
+          "walkInsRefused": 121,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 163,
+          "redirectRate": 0.012269938650306749,
+          "redirectsMean": 0.012269938650306749,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.9545454545454546
+          },
+          "goldenAll": 0.9824561403508771,
+          "toTreatP50": 1265514879192,
+          "toTreatP90": 1791418076353,
+          "doorWaitMean": 0,
+          "walkInsRefused": 87,
+          "cancelReleases": 4
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.024844720496894408,
+          "redirectsMean": 0.024844720496894408,
+          "goldenRate": {
+            "cardiac_arrest": 0.8888888888888888,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.8125
+          },
+          "goldenAll": 0.9047619047619048,
+          "toTreatP50": 1226224616246,
+          "toTreatP90": 1869125776096,
+          "doorWaitMean": 0,
+          "walkInsRefused": 94,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 168,
+          "redirectRate": 0.05357142857142857,
+          "redirectsMean": 0.05357142857142857,
+          "goldenRate": {
+            "cardiac_arrest": 0.8571428571428571,
+            "major_trauma": 0.9545454545454546,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.625
+          },
+          "goldenAll": 0.8269230769230769,
+          "toTreatP50": 1266936279341,
+          "toTreatP90": 2110700464471,
+          "doorWaitMean": 0,
+          "walkInsRefused": 79,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.037267080745341616,
+          "redirectsMean": 0.037267080745341616,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.5384615384615384
+          },
+          "goldenAll": 0.8301886792452831,
+          "toTreatP50": 1260474700838,
+          "toTreatP90": 2038309646447,
+          "doorWaitMean": 0,
+          "walkInsRefused": 106,
+          "cancelReleases": 9
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 166,
+          "redirectRate": 0.06626506024096386,
+          "redirectsMean": 0.06626506024096386,
+          "goldenRate": {
+            "cardiac_arrest": 0.5714285714285714,
+            "major_trauma": 0.9411764705882353,
+            "stemi": 0.8333333333333334,
+            "stroke": 1
+          },
+          "goldenAll": 0.88,
+          "toTreatP50": 1413459177489,
+          "toTreatP90": 2246398214961,
+          "doorWaitMean": 0,
+          "walkInsRefused": 139,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 155,
+          "redirectRate": 0.01935483870967742,
+          "redirectsMean": 0.01935483870967742,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.6,
+            "stroke": 0.8421052631578947
+          },
+          "goldenAll": 0.8863636363636364,
+          "toTreatP50": 1258658707491,
+          "toTreatP90": 1854229444347,
+          "doorWaitMean": 0,
+          "walkInsRefused": 66,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 174,
+          "redirectRate": 0.017241379310344827,
+          "redirectsMean": 0.017241379310344827,
+          "goldenRate": {
+            "cardiac_arrest": 0.8333333333333334,
+            "major_trauma": 0.9473684210526315,
+            "stemi": 0.7142857142857143,
+            "stroke": 0.8461538461538461
+          },
+          "goldenAll": 0.8666666666666667,
+          "toTreatP50": 1244348288759,
+          "toTreatP90": 1920143564245,
+          "doorWaitMean": 0,
+          "walkInsRefused": 94,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 165,
+          "redirectRate": 0.01818181818181818,
+          "redirectsMean": 0.01818181818181818,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.8333333333333334,
+            "stroke": 0.6
+          },
+          "goldenAll": 0.8181818181818182,
+          "toTreatP50": 1306134033260,
+          "toTreatP90": 2026111355402,
+          "doorWaitMean": 0,
+          "walkInsRefused": 98,
+          "cancelReleases": 7
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 177,
+          "redirectRate": 0.02824858757062147,
+          "redirectsMean": 0.02824858757062147,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.5714285714285714,
+            "stroke": 0.8095238095238095
+          },
+          "goldenAll": 0.8409090909090909,
+          "toTreatP50": 1285678867012,
+          "toTreatP90": 1975531699066,
+          "doorWaitMean": 1491945254,
+          "walkInsRefused": 85,
+          "cancelReleases": 7
+        }
+      ]
+    },
+    {
+      "reportLagMinutes": 5,
+      "violationRate": 0,
+      "goldenroute": [
+        {
+          "strategy": "goldenroute",
+          "transports": 182,
+          "redirectRate": 0.03296703296703297,
+          "redirectsMean": 0.03296703296703297,
+          "goldenRate": {
+            "cardiac_arrest": 0.6363636363636364,
+            "major_trauma": 1,
+            "stemi": 0.7,
+            "stroke": 0.8235294117647058
+          },
+          "goldenAll": 0.8214285714285714,
+          "toTreatP50": 1370204329627,
+          "toTreatP90": 2152478823932,
+          "doorWaitMean": 0,
+          "walkInsRefused": 126,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 163,
+          "redirectRate": 0.03067484662576687,
+          "redirectsMean": 0.03680981595092025,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.9545454545454546
+          },
+          "goldenAll": 0.9824561403508771,
+          "toTreatP50": 1269470112767,
+          "toTreatP90": 1793932842583,
+          "doorWaitMean": 0,
+          "walkInsRefused": 87,
+          "cancelReleases": 4
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.012422360248447204,
+          "redirectsMean": 0.012422360248447204,
+          "goldenRate": {
+            "cardiac_arrest": 0.8888888888888888,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.875
+          },
+          "goldenAll": 0.9285714285714286,
+          "toTreatP50": 1228901411193,
+          "toTreatP90": 1862372437167,
+          "doorWaitMean": 3259195185,
+          "walkInsRefused": 97,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 168,
+          "redirectRate": 0.05357142857142857,
+          "redirectsMean": 0.05357142857142857,
+          "goldenRate": {
+            "cardiac_arrest": 0.7142857142857143,
+            "major_trauma": 0.9545454545454546,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.75
+          },
+          "goldenAll": 0.8461538461538461,
+          "toTreatP50": 1296787332223,
+          "toTreatP90": 2214051509669,
+          "doorWaitMean": 0,
+          "walkInsRefused": 88,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.018633540372670808,
+          "redirectsMean": 0.018633540372670808,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.6923076923076923
+          },
+          "goldenAll": 0.8679245283018868,
+          "toTreatP50": 1235222435916,
+          "toTreatP90": 2042307406819,
+          "doorWaitMean": 0,
+          "walkInsRefused": 111,
+          "cancelReleases": 9
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 166,
+          "redirectRate": 0.04216867469879518,
+          "redirectsMean": 0.04216867469879518,
+          "goldenRate": {
+            "cardiac_arrest": 0.5714285714285714,
+            "major_trauma": 1,
+            "stemi": 0.6666666666666666,
+            "stroke": 1
+          },
+          "goldenAll": 0.86,
+          "toTreatP50": 1402136597649,
+          "toTreatP90": 2076838834247,
+          "doorWaitMean": 0,
+          "walkInsRefused": 144,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 155,
+          "redirectRate": 0.03225806451612903,
+          "redirectsMean": 0.03225806451612903,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.7894736842105263
+          },
+          "goldenAll": 0.9090909090909091,
+          "toTreatP50": 1230174988493,
+          "toTreatP90": 1844660096938,
+          "doorWaitMean": 0,
+          "walkInsRefused": 70,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 174,
+          "redirectRate": 0.06896551724137931,
+          "redirectsMean": 0.07471264367816093,
+          "goldenRate": {
+            "cardiac_arrest": 0.8333333333333334,
+            "major_trauma": 1,
+            "stemi": 0.7142857142857143,
+            "stroke": 0.9230769230769231
+          },
+          "goldenAll": 0.9111111111111111,
+          "toTreatP50": 1302091090981,
+          "toTreatP90": 2135098294704,
+          "doorWaitMean": 0,
+          "walkInsRefused": 99,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 165,
+          "redirectRate": 0.03636363636363636,
+          "redirectsMean": 0.03636363636363636,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8333333333333334,
+            "stroke": 0.6666666666666666
+          },
+          "goldenAll": 0.8636363636363636,
+          "toTreatP50": 1276678386779,
+          "toTreatP90": 1962818269378,
+          "doorWaitMean": 0,
+          "walkInsRefused": 100,
+          "cancelReleases": 7
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 177,
+          "redirectRate": 0.03389830508474576,
+          "redirectsMean": 0.03389830508474576,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.5714285714285714,
+            "stroke": 0.8571428571428571
+          },
+          "goldenAll": 0.8409090909090909,
+          "toTreatP50": 1223705581687,
+          "toTreatP90": 1926429944592,
+          "doorWaitMean": 0,
+          "walkInsRefused": 90,
+          "cancelReleases": 7
+        }
+      ]
+    },
+    {
+      "reportLagMinutes": 5,
+      "violationRate": 0.1,
+      "goldenroute": [
+        {
+          "strategy": "goldenroute",
+          "transports": 182,
+          "redirectRate": 0.04395604395604396,
+          "redirectsMean": 0.04395604395604396,
+          "goldenRate": {
+            "cardiac_arrest": 0.6363636363636364,
+            "major_trauma": 1,
+            "stemi": 0.7,
+            "stroke": 0.8823529411764706
+          },
+          "goldenAll": 0.8392857142857143,
+          "toTreatP50": 1367391895058,
+          "toTreatP90": 2155625326166,
+          "doorWaitMean": 0,
+          "walkInsRefused": 125,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 163,
+          "redirectRate": 0.03067484662576687,
+          "redirectsMean": 0.03680981595092025,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.9545454545454546
+          },
+          "goldenAll": 0.9824561403508771,
+          "toTreatP50": 1269470112767,
+          "toTreatP90": 1793932842583,
+          "doorWaitMean": 0,
+          "walkInsRefused": 87,
+          "cancelReleases": 4
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.018633540372670808,
+          "redirectsMean": 0.018633540372670808,
+          "goldenRate": {
+            "cardiac_arrest": 0.8888888888888888,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.875
+          },
+          "goldenAll": 0.9285714285714286,
+          "toTreatP50": 1228901411193,
+          "toTreatP90": 1869125776096,
+          "doorWaitMean": 3259195185,
+          "walkInsRefused": 96,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 168,
+          "redirectRate": 0.07142857142857142,
+          "redirectsMean": 0.07738095238095238,
+          "goldenRate": {
+            "cardiac_arrest": 0.7142857142857143,
+            "major_trauma": 0.9545454545454546,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.75
+          },
+          "goldenAll": 0.8461538461538461,
+          "toTreatP50": 1306615170852,
+          "toTreatP90": 2214051509669,
+          "doorWaitMean": 0,
+          "walkInsRefused": 81,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.018633540372670808,
+          "redirectsMean": 0.018633540372670808,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.6923076923076923
+          },
+          "goldenAll": 0.8679245283018868,
+          "toTreatP50": 1235222435916,
+          "toTreatP90": 2042913232222,
+          "doorWaitMean": 0,
+          "walkInsRefused": 111,
+          "cancelReleases": 9
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 166,
+          "redirectRate": 0.06626506024096386,
+          "redirectsMean": 0.07228915662650602,
+          "goldenRate": {
+            "cardiac_arrest": 0.2857142857142857,
+            "major_trauma": 1,
+            "stemi": 0.6666666666666666,
+            "stroke": 1
+          },
+          "goldenAll": 0.82,
+          "toTreatP50": 1403966560605,
+          "toTreatP90": 2159240372254,
+          "doorWaitMean": 0,
+          "walkInsRefused": 142,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 155,
+          "redirectRate": 0.03225806451612903,
+          "redirectsMean": 0.03225806451612903,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.8421052631578947
+          },
+          "goldenAll": 0.9090909090909091,
+          "toTreatP50": 1236136641515,
+          "toTreatP90": 1844660096938,
+          "doorWaitMean": 0,
+          "walkInsRefused": 71,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 174,
+          "redirectRate": 0.08045977011494253,
+          "redirectsMean": 0.08045977011494253,
+          "goldenRate": {
+            "cardiac_arrest": 0.6666666666666666,
+            "major_trauma": 1,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.9230769230769231
+          },
+          "goldenAll": 0.9111111111111111,
+          "toTreatP50": 1284565541450,
+          "toTreatP90": 2343501219790,
+          "doorWaitMean": 0,
+          "walkInsRefused": 97,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 165,
+          "redirectRate": 0.04242424242424243,
+          "redirectsMean": 0.04242424242424243,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.8333333333333334,
+            "stroke": 0.6666666666666666
+          },
+          "goldenAll": 0.8409090909090909,
+          "toTreatP50": 1278870059984,
+          "toTreatP90": 1962818269378,
+          "doorWaitMean": 0,
+          "walkInsRefused": 102,
+          "cancelReleases": 7
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 177,
+          "redirectRate": 0.05649717514124294,
+          "redirectsMean": 0.05649717514124294,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.7142857142857143,
+            "stroke": 0.8571428571428571
+          },
+          "goldenAll": 0.8636363636363636,
+          "toTreatP50": 1265667850279,
+          "toTreatP90": 1991163189253,
+          "doorWaitMean": 0,
+          "walkInsRefused": 86,
+          "cancelReleases": 7
+        }
+      ]
+    },
+    {
+      "reportLagMinutes": 5,
+      "violationRate": 0.3,
+      "goldenroute": [
+        {
+          "strategy": "goldenroute",
+          "transports": 182,
+          "redirectRate": 0.06043956043956044,
+          "redirectsMean": 0.06043956043956044,
+          "goldenRate": {
+            "cardiac_arrest": 0.5454545454545454,
+            "major_trauma": 1,
+            "stemi": 0.7,
+            "stroke": 0.7647058823529411
+          },
+          "goldenAll": 0.7857142857142857,
+          "toTreatP50": 1415622181713,
+          "toTreatP90": 2297678226792,
+          "doorWaitMean": 517869861,
+          "walkInsRefused": 120,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 163,
+          "redirectRate": 0.04294478527607362,
+          "redirectsMean": 0.049079754601226995,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8333333333333334,
+            "stroke": 0.9545454545454546
+          },
+          "goldenAll": 0.9473684210526315,
+          "toTreatP50": 1269470112767,
+          "toTreatP90": 1861041892175,
+          "doorWaitMean": 0,
+          "walkInsRefused": 83,
+          "cancelReleases": 4
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.031055900621118012,
+          "redirectsMean": 0.031055900621118012,
+          "goldenRate": {
+            "cardiac_arrest": 0.7777777777777778,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.8125
+          },
+          "goldenAll": 0.8809523809523809,
+          "toTreatP50": 1247505236823,
+          "toTreatP90": 1913424095670,
+          "doorWaitMean": 738169921,
+          "walkInsRefused": 93,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 168,
+          "redirectRate": 0.08333333333333333,
+          "redirectsMean": 0.09523809523809523,
+          "goldenRate": {
+            "cardiac_arrest": 0.7142857142857143,
+            "major_trauma": 0.9545454545454546,
+            "stemi": 0.7142857142857143,
+            "stroke": 0.625
+          },
+          "goldenAll": 0.7884615384615384,
+          "toTreatP50": 1364414152210,
+          "toTreatP90": 2509196473680,
+          "doorWaitMean": 0,
+          "walkInsRefused": 81,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.062111801242236024,
+          "redirectsMean": 0.06832298136645963,
+          "goldenRate": {
+            "cardiac_arrest": 0.8571428571428571,
+            "major_trauma": 1,
+            "stemi": 0.6666666666666666,
+            "stroke": 0.6153846153846154
+          },
+          "goldenAll": 0.7924528301886793,
+          "toTreatP50": 1251456866826,
+          "toTreatP90": 2227953836806,
+          "doorWaitMean": 0,
+          "walkInsRefused": 109,
+          "cancelReleases": 9
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 166,
+          "redirectRate": 0.0783132530120482,
+          "redirectsMean": 0.0783132530120482,
+          "goldenRate": {
+            "cardiac_arrest": 0.2857142857142857,
+            "major_trauma": 1,
+            "stemi": 0.8333333333333334,
+            "stroke": 0.9285714285714286
+          },
+          "goldenAll": 0.84,
+          "toTreatP50": 1416773505259,
+          "toTreatP90": 2157290069397,
+          "doorWaitMean": 0,
+          "walkInsRefused": 140,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 155,
+          "redirectRate": 0.05161290322580645,
+          "redirectsMean": 0.05806451612903226,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.7368421052631579
+          },
+          "goldenAll": 0.8636363636363636,
+          "toTreatP50": 1262722489832,
+          "toTreatP90": 2161198356460,
+          "doorWaitMean": 0,
+          "walkInsRefused": 66,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 174,
+          "redirectRate": 0.07471264367816093,
+          "redirectsMean": 0.07471264367816093,
+          "goldenRate": {
+            "cardiac_arrest": 0.8333333333333334,
+            "major_trauma": 1,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.8461538461538461
+          },
+          "goldenAll": 0.9111111111111111,
+          "toTreatP50": 1296955000576,
+          "toTreatP90": 2304204892472,
+          "doorWaitMean": 0,
+          "walkInsRefused": 97,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 165,
+          "redirectRate": 0.06666666666666667,
+          "redirectsMean": 0.06666666666666667,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.8333333333333334,
+            "stroke": 0.6666666666666666
+          },
+          "goldenAll": 0.8409090909090909,
+          "toTreatP50": 1291748833751,
+          "toTreatP90": 1979471697269,
+          "doorWaitMean": 0,
+          "walkInsRefused": 101,
+          "cancelReleases": 7
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 177,
+          "redirectRate": 0.05649717514124294,
+          "redirectsMean": 0.062146892655367235,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.5714285714285714,
+            "stroke": 0.8571428571428571
+          },
+          "goldenAll": 0.8409090909090909,
+          "toTreatP50": 1258432634899,
+          "toTreatP90": 2067745917952,
+          "doorWaitMean": 0,
+          "walkInsRefused": 84,
+          "cancelReleases": 7
+        }
+      ]
+    },
+    {
+      "reportLagMinutes": 15,
+      "violationRate": 0,
+      "goldenroute": [
+        {
+          "strategy": "goldenroute",
+          "transports": 182,
+          "redirectRate": 0.06593406593406594,
+          "redirectsMean": 0.08791208791208792,
+          "goldenRate": {
+            "cardiac_arrest": 0.5454545454545454,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.9411764705882353
+          },
+          "goldenAll": 0.8571428571428571,
+          "toTreatP50": 1338154285098,
+          "toTreatP90": 2157859085748,
+          "doorWaitMean": 0,
+          "walkInsRefused": 129,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 163,
+          "redirectRate": 0.03067484662576687,
+          "redirectsMean": 0.03680981595092025,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8333333333333334,
+            "stroke": 1
+          },
+          "goldenAll": 0.9649122807017544,
+          "toTreatP50": 1269470112767,
+          "toTreatP90": 1823987509995,
+          "doorWaitMean": 0,
+          "walkInsRefused": 86,
+          "cancelReleases": 4
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.049689440993788817,
+          "redirectsMean": 0.055900621118012424,
+          "goldenRate": {
+            "cardiac_arrest": 0.7777777777777778,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.875
+          },
+          "goldenAll": 0.9047619047619048,
+          "toTreatP50": 1251141894656,
+          "toTreatP90": 2222832407637,
+          "doorWaitMean": 100151074,
+          "walkInsRefused": 99,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 168,
+          "redirectRate": 0.05357142857142857,
+          "redirectsMean": 0.05357142857142857,
+          "goldenRate": {
+            "cardiac_arrest": 0.8571428571428571,
+            "major_trauma": 0.9545454545454546,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.625
+          },
+          "goldenAll": 0.8269230769230769,
+          "toTreatP50": 1271643183215,
+          "toTreatP90": 2176889534817,
+          "doorWaitMean": 0,
+          "walkInsRefused": 91,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.09316770186335403,
+          "redirectsMean": 0.12422360248447205,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.6666666666666666,
+            "stroke": 0.6153846153846154
+          },
+          "goldenAll": 0.8113207547169812,
+          "toTreatP50": 1315125407876,
+          "toTreatP90": 2396209897234,
+          "doorWaitMean": 0,
+          "walkInsRefused": 115,
+          "cancelReleases": 9
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 166,
+          "redirectRate": 0.13855421686746988,
+          "redirectsMean": 0.1746987951807229,
+          "goldenRate": {
+            "cardiac_arrest": 0.2857142857142857,
+            "major_trauma": 1,
+            "stemi": 0.5,
+            "stroke": 0.7142857142857143
+          },
+          "goldenAll": 0.7,
+          "toTreatP50": 1416773505259,
+          "toTreatP90": 2426757082233,
+          "doorWaitMean": 15738383343,
+          "walkInsRefused": 144,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 155,
+          "redirectRate": 0.03225806451612903,
+          "redirectsMean": 0.04516129032258064,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.6,
+            "stroke": 0.8421052631578947
+          },
+          "goldenAll": 0.8863636363636364,
+          "toTreatP50": 1279347381651,
+          "toTreatP90": 1793856803666,
+          "doorWaitMean": 0,
+          "walkInsRefused": 68,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 174,
+          "redirectRate": 0.13793103448275862,
+          "redirectsMean": 0.14367816091954022,
+          "goldenRate": {
+            "cardiac_arrest": 0.8333333333333334,
+            "major_trauma": 0.9473684210526315,
+            "stemi": 0.2857142857142857,
+            "stroke": 0.6923076923076923
+          },
+          "goldenAll": 0.7555555555555555,
+          "toTreatP50": 1407778567597,
+          "toTreatP90": 2472313771563,
+          "doorWaitMean": 5738639862,
+          "walkInsRefused": 96,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 165,
+          "redirectRate": 0.07878787878787878,
+          "redirectsMean": 0.09696969696969697,
+          "goldenRate": {
+            "cardiac_arrest": 0.6,
+            "major_trauma": 1,
+            "stemi": 0.8333333333333334,
+            "stroke": 0.7333333333333333
+          },
+          "goldenAll": 0.8409090909090909,
+          "toTreatP50": 1306134033260,
+          "toTreatP90": 2152280436294,
+          "doorWaitMean": 0,
+          "walkInsRefused": 97,
+          "cancelReleases": 7
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 177,
+          "redirectRate": 0.062146892655367235,
+          "redirectsMean": 0.062146892655367235,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.7142857142857143,
+            "stroke": 0.8571428571428571
+          },
+          "goldenAll": 0.8636363636363636,
+          "toTreatP50": 1284217261174,
+          "toTreatP90": 2013577514305,
+          "doorWaitMean": 581938129,
+          "walkInsRefused": 89,
+          "cancelReleases": 7
+        }
+      ]
+    },
+    {
+      "reportLagMinutes": 15,
+      "violationRate": 0.1,
+      "goldenroute": [
+        {
+          "strategy": "goldenroute",
+          "transports": 182,
+          "redirectRate": 0.08791208791208792,
+          "redirectsMean": 0.10989010989010989,
+          "goldenRate": {
+            "cardiac_arrest": 0.45454545454545453,
+            "major_trauma": 1,
+            "stemi": 0.7,
+            "stroke": 0.9411764705882353
+          },
+          "goldenAll": 0.8214285714285714,
+          "toTreatP50": 1364748298897,
+          "toTreatP90": 2266566545267,
+          "doorWaitMean": 0,
+          "walkInsRefused": 127,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 163,
+          "redirectRate": 0.03067484662576687,
+          "redirectsMean": 0.03680981595092025,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8333333333333334,
+            "stroke": 1
+          },
+          "goldenAll": 0.9649122807017544,
+          "toTreatP50": 1269470112767,
+          "toTreatP90": 1823987509995,
+          "doorWaitMean": 0,
+          "walkInsRefused": 86,
+          "cancelReleases": 4
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.062111801242236024,
+          "redirectsMean": 0.06832298136645963,
+          "goldenRate": {
+            "cardiac_arrest": 0.7777777777777778,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.875
+          },
+          "goldenAll": 0.9047619047619048,
+          "toTreatP50": 1251141894656,
+          "toTreatP90": 2330828116559,
+          "doorWaitMean": 100151074,
+          "walkInsRefused": 99,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 168,
+          "redirectRate": 0.09523809523809523,
+          "redirectsMean": 0.125,
+          "goldenRate": {
+            "cardiac_arrest": 0.8571428571428571,
+            "major_trauma": 0.9545454545454546,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.5625
+          },
+          "goldenAll": 0.8076923076923077,
+          "toTreatP50": 1271643183215,
+          "toTreatP90": 2214051509669,
+          "doorWaitMean": 0,
+          "walkInsRefused": 85,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.09937888198757763,
+          "redirectsMean": 0.13664596273291926,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.6,
+            "stroke": 0.6923076923076923
+          },
+          "goldenAll": 0.8113207547169812,
+          "toTreatP50": 1322164945438,
+          "toTreatP90": 2396209897234,
+          "doorWaitMean": 0,
+          "walkInsRefused": 113,
+          "cancelReleases": 9
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 166,
+          "redirectRate": 0.12650602409638553,
+          "redirectsMean": 0.1927710843373494,
+          "goldenRate": {
+            "cardiac_arrest": 0.2857142857142857,
+            "major_trauma": 1,
+            "stemi": 0.5833333333333334,
+            "stroke": 0.7142857142857143
+          },
+          "goldenAll": 0.72,
+          "toTreatP50": 1416773505259,
+          "toTreatP90": 3011210657422,
+          "doorWaitMean": 20798081534,
+          "walkInsRefused": 141,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 155,
+          "redirectRate": 0.04516129032258064,
+          "redirectsMean": 0.08387096774193549,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.8947368421052632
+          },
+          "goldenAll": 0.9318181818181818,
+          "toTreatP50": 1279347381651,
+          "toTreatP90": 1844660096938,
+          "doorWaitMean": 0,
+          "walkInsRefused": 69,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 174,
+          "redirectRate": 0.10919540229885058,
+          "redirectsMean": 0.13218390804597702,
+          "goldenRate": {
+            "cardiac_arrest": 0.8333333333333334,
+            "major_trauma": 0.8947368421052632,
+            "stemi": 0.2857142857142857,
+            "stroke": 0.6153846153846154
+          },
+          "goldenAll": 0.7111111111111111,
+          "toTreatP50": 1456087596654,
+          "toTreatP90": 2566364812494,
+          "doorWaitMean": 0,
+          "walkInsRefused": 96,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 165,
+          "redirectRate": 0.07272727272727272,
+          "redirectsMean": 0.09090909090909091,
+          "goldenRate": {
+            "cardiac_arrest": 0.4,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.7333333333333333
+          },
+          "goldenAll": 0.8409090909090909,
+          "toTreatP50": 1311761594857,
+          "toTreatP90": 1994011100416,
+          "doorWaitMean": 0,
+          "walkInsRefused": 96,
+          "cancelReleases": 7
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 177,
+          "redirectRate": 0.07909604519774012,
+          "redirectsMean": 0.0903954802259887,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.5714285714285714,
+            "stroke": 0.7619047619047619
+          },
+          "goldenAll": 0.7954545454545454,
+          "toTreatP50": 1285830352460,
+          "toTreatP90": 2033674176236,
+          "doorWaitMean": 1627865574,
+          "walkInsRefused": 84,
+          "cancelReleases": 7
+        }
+      ]
+    },
+    {
+      "reportLagMinutes": 15,
+      "violationRate": 0.3,
+      "goldenroute": [
+        {
+          "strategy": "goldenroute",
+          "transports": 182,
+          "redirectRate": 0.10989010989010989,
+          "redirectsMean": 0.16483516483516483,
+          "goldenRate": {
+            "cardiac_arrest": 0.5454545454545454,
+            "major_trauma": 1,
+            "stemi": 0.7,
+            "stroke": 0.8235294117647058
+          },
+          "goldenAll": 0.8035714285714286,
+          "toTreatP50": 1415622181713,
+          "toTreatP90": 2410725725615,
+          "doorWaitMean": 12953203718,
+          "walkInsRefused": 121,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 163,
+          "redirectRate": 0.03067484662576687,
+          "redirectsMean": 0.049079754601226995,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 0.95,
+            "stemi": 0.9166666666666666,
+            "stroke": 1
+          },
+          "goldenAll": 0.9649122807017544,
+          "toTreatP50": 1275617823969,
+          "toTreatP90": 1854026483856,
+          "doorWaitMean": 736196319,
+          "walkInsRefused": 83,
+          "cancelReleases": 4
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.06832298136645963,
+          "redirectsMean": 0.08695652173913043,
+          "goldenRate": {
+            "cardiac_arrest": 0.6666666666666666,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.8125
+          },
+          "goldenAll": 0.8571428571428571,
+          "toTreatP50": 1253620642777,
+          "toTreatP90": 2330828116559,
+          "doorWaitMean": 6347747491,
+          "walkInsRefused": 99,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 168,
+          "redirectRate": 0.1130952380952381,
+          "redirectsMean": 0.18452380952380953,
+          "goldenRate": {
+            "cardiac_arrest": 0.8571428571428571,
+            "major_trauma": 0.9545454545454546,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.6875
+          },
+          "goldenAll": 0.8461538461538461,
+          "toTreatP50": 1296787332223,
+          "toTreatP90": 2667726776232,
+          "doorWaitMean": 0,
+          "walkInsRefused": 78,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.10559006211180125,
+          "redirectsMean": 0.18012422360248448,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.6,
+            "stroke": 0.6153846153846154
+          },
+          "goldenAll": 0.7924528301886793,
+          "toTreatP50": 1256054069013,
+          "toTreatP90": 2396209897234,
+          "doorWaitMean": 2878530074,
+          "walkInsRefused": 113,
+          "cancelReleases": 9
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 166,
+          "redirectRate": 0.15060240963855423,
+          "redirectsMean": 0.2289156626506024,
+          "goldenRate": {
+            "cardiac_arrest": 0.2857142857142857,
+            "major_trauma": 1,
+            "stemi": 0.5833333333333334,
+            "stroke": 0.5714285714285714
+          },
+          "goldenAll": 0.68,
+          "toTreatP50": 1500717764295,
+          "toTreatP90": 3326360500399,
+          "doorWaitMean": 55810157795,
+          "walkInsRefused": 138,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 155,
+          "redirectRate": 0.07741935483870968,
+          "redirectsMean": 0.09032258064516129,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.8421052631578947
+          },
+          "goldenAll": 0.9090909090909091,
+          "toTreatP50": 1262722489832,
+          "toTreatP90": 1938318504399,
+          "doorWaitMean": 0,
+          "walkInsRefused": 65,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 174,
+          "redirectRate": 0.14367816091954022,
+          "redirectsMean": 0.15517241379310345,
+          "goldenRate": {
+            "cardiac_arrest": 0.8333333333333334,
+            "major_trauma": 0.8947368421052632,
+            "stemi": 0.42857142857142855,
+            "stroke": 0.7692307692307693
+          },
+          "goldenAll": 0.7777777777777778,
+          "toTreatP50": 1456087596654,
+          "toTreatP90": 2566364812494,
+          "doorWaitMean": 6814380851,
+          "walkInsRefused": 95,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 165,
+          "redirectRate": 0.09090909090909091,
+          "redirectsMean": 0.10909090909090909,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.8333333333333334,
+            "stroke": 0.8
+          },
+          "goldenAll": 0.8863636363636364,
+          "toTreatP50": 1344606135763,
+          "toTreatP90": 2021277255641,
+          "doorWaitMean": 0,
+          "walkInsRefused": 94,
+          "cancelReleases": 7
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 177,
+          "redirectRate": 0.096045197740113,
+          "redirectsMean": 0.11864406779661017,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.2857142857142857,
+            "stroke": 0.7619047619047619
+          },
+          "goldenAll": 0.75,
+          "toTreatP50": 1287860260245,
+          "toTreatP90": 2117168197148,
+          "doorWaitMean": 15087000778,
+          "walkInsRefused": 84,
+          "cancelReleases": 7
+        }
+      ]
+    },
+    {
+      "reportLagMinutes": 30,
+      "violationRate": 0,
+      "goldenroute": [
+        {
+          "strategy": "goldenroute",
+          "transports": 182,
+          "redirectRate": 0.11538461538461539,
+          "redirectsMean": 0.17032967032967034,
+          "goldenRate": {
+            "cardiac_arrest": 0.36363636363636365,
+            "major_trauma": 1,
+            "stemi": 0.7,
+            "stroke": 0.7058823529411765
+          },
+          "goldenAll": 0.7321428571428571,
+          "toTreatP50": 1380353560982,
+          "toTreatP90": 2304187213799,
+          "doorWaitMean": 1249360732,
+          "walkInsRefused": 122,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 163,
+          "redirectRate": 0.05521472392638037,
+          "redirectsMean": 0.06748466257668712,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.9166666666666666,
+            "stroke": 0.9545454545454546
+          },
+          "goldenAll": 0.9649122807017544,
+          "toTreatP50": 1257953653273,
+          "toTreatP90": 1916692101996,
+          "doorWaitMean": 0,
+          "walkInsRefused": 86,
+          "cancelReleases": 4
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.11801242236024845,
+          "redirectsMean": 0.18633540372670807,
+          "goldenRate": {
+            "cardiac_arrest": 0.6666666666666666,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.875
+          },
+          "goldenAll": 0.8809523809523809,
+          "toTreatP50": 1253620642777,
+          "toTreatP90": 2330828116559,
+          "doorWaitMean": 117492589,
+          "walkInsRefused": 100,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 168,
+          "redirectRate": 0.1130952380952381,
+          "redirectsMean": 0.17857142857142858,
+          "goldenRate": {
+            "cardiac_arrest": 0.8571428571428571,
+            "major_trauma": 1,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.6875
+          },
+          "goldenAll": 0.8653846153846154,
+          "toTreatP50": 1330598048211,
+          "toTreatP90": 2223221207063,
+          "doorWaitMean": 0,
+          "walkInsRefused": 87,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.09937888198757763,
+          "redirectsMean": 0.15527950310559005,
+          "goldenRate": {
+            "cardiac_arrest": 0.7142857142857143,
+            "major_trauma": 1,
+            "stemi": 0.7333333333333333,
+            "stroke": 0.6153846153846154
+          },
+          "goldenAll": 0.7924528301886793,
+          "toTreatP50": 1350419869592,
+          "toTreatP90": 2346230025526,
+          "doorWaitMean": 6335403726,
+          "walkInsRefused": 112,
+          "cancelReleases": 9
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 166,
+          "redirectRate": 0.13253012048192772,
+          "redirectsMean": 0.21084337349397592,
+          "goldenRate": {
+            "cardiac_arrest": 0.5714285714285714,
+            "major_trauma": 0.9411764705882353,
+            "stemi": 0.6666666666666666,
+            "stroke": 0.7857142857142857
+          },
+          "goldenAll": 0.78,
+          "toTreatP50": 1438711966911,
+          "toTreatP90": 2625827958171,
+          "doorWaitMean": 51836377893,
+          "walkInsRefused": 141,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 155,
+          "redirectRate": 0.07096774193548387,
+          "redirectsMean": 0.10967741935483871,
+          "goldenRate": {
+            "cardiac_arrest": 0.5,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.8421052631578947
+          },
+          "goldenAll": 0.8863636363636364,
+          "toTreatP50": 1286934270550,
+          "toTreatP90": 1850946862792,
+          "doorWaitMean": 0,
+          "walkInsRefused": 69,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 174,
+          "redirectRate": 0.10344827586206896,
+          "redirectsMean": 0.13218390804597702,
+          "goldenRate": {
+            "cardiac_arrest": 0.8333333333333334,
+            "major_trauma": 0.9473684210526315,
+            "stemi": 0.5714285714285714,
+            "stroke": 0.8461538461538461
+          },
+          "goldenAll": 0.8444444444444444,
+          "toTreatP50": 1366091966366,
+          "toTreatP90": 2383304909707,
+          "doorWaitMean": 0,
+          "walkInsRefused": 100,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 165,
+          "redirectRate": 0.09090909090909091,
+          "redirectsMean": 0.12121212121212122,
+          "goldenRate": {
+            "cardiac_arrest": 0.6,
+            "major_trauma": 1,
+            "stemi": 0.6666666666666666,
+            "stroke": 0.6666666666666666
+          },
+          "goldenAll": 0.7954545454545454,
+          "toTreatP50": 1311196495731,
+          "toTreatP90": 2019442535976,
+          "doorWaitMean": 0,
+          "walkInsRefused": 107,
+          "cancelReleases": 7
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 177,
+          "redirectRate": 0.07344632768361582,
+          "redirectsMean": 0.1016949152542373,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.42857142857142855,
+            "stroke": 0.8095238095238095
+          },
+          "goldenAll": 0.7954545454545454,
+          "toTreatP50": 1278952842345,
+          "toTreatP90": 1926429944592,
+          "doorWaitMean": 6400796591,
+          "walkInsRefused": 94,
+          "cancelReleases": 7
+        }
+      ]
+    },
+    {
+      "reportLagMinutes": 30,
+      "violationRate": 0.1,
+      "goldenroute": [
+        {
+          "strategy": "goldenroute",
+          "transports": 182,
+          "redirectRate": 0.12637362637362637,
+          "redirectsMean": 0.1813186813186813,
+          "goldenRate": {
+            "cardiac_arrest": 0.45454545454545453,
+            "major_trauma": 1,
+            "stemi": 0.7,
+            "stroke": 0.6470588235294118
+          },
+          "goldenAll": 0.7321428571428571,
+          "toTreatP50": 1436981856053,
+          "toTreatP90": 2396746503643,
+          "doorWaitMean": 0,
+          "walkInsRefused": 123,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 163,
+          "redirectRate": 0.05521472392638037,
+          "redirectsMean": 0.06748466257668712,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.9166666666666666,
+            "stroke": 0.9545454545454546
+          },
+          "goldenAll": 0.9649122807017544,
+          "toTreatP50": 1257953653273,
+          "toTreatP90": 1916692101996,
+          "doorWaitMean": 0,
+          "walkInsRefused": 86,
+          "cancelReleases": 4
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.12422360248447205,
+          "redirectsMean": 0.21739130434782608,
+          "goldenRate": {
+            "cardiac_arrest": 0.6666666666666666,
+            "major_trauma": 1,
+            "stemi": 1,
+            "stroke": 0.8125
+          },
+          "goldenAll": 0.8571428571428571,
+          "toTreatP50": 1253620642777,
+          "toTreatP90": 2330828116559,
+          "doorWaitMean": 3098859049,
+          "walkInsRefused": 98,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 168,
+          "redirectRate": 0.15476190476190477,
+          "redirectsMean": 0.27976190476190477,
+          "goldenRate": {
+            "cardiac_arrest": 0.7142857142857143,
+            "major_trauma": 1,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.6875
+          },
+          "goldenAll": 0.8461538461538461,
+          "toTreatP50": 1397731864077,
+          "toTreatP90": 2525269816575,
+          "doorWaitMean": 4642857142,
+          "walkInsRefused": 81,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.09316770186335403,
+          "redirectsMean": 0.16149068322981366,
+          "goldenRate": {
+            "cardiac_arrest": 0.7142857142857143,
+            "major_trauma": 1,
+            "stemi": 0.7333333333333333,
+            "stroke": 0.6153846153846154
+          },
+          "goldenAll": 0.7924528301886793,
+          "toTreatP50": 1348903973541,
+          "toTreatP90": 2335393490530,
+          "doorWaitMean": 745341614,
+          "walkInsRefused": 112,
+          "cancelReleases": 9
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 166,
+          "redirectRate": 0.1566265060240964,
+          "redirectsMean": 0.27710843373493976,
+          "goldenRate": {
+            "cardiac_arrest": 0.5714285714285714,
+            "major_trauma": 0.9411764705882353,
+            "stemi": 0.6666666666666666,
+            "stroke": 0.7857142857142857
+          },
+          "goldenAll": 0.78,
+          "toTreatP50": 1459324305078,
+          "toTreatP90": 2731306276369,
+          "doorWaitMean": 68850355760,
+          "walkInsRefused": 138,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 155,
+          "redirectRate": 0.07096774193548387,
+          "redirectsMean": 0.10967741935483871,
+          "goldenRate": {
+            "cardiac_arrest": 0.5,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.8421052631578947
+          },
+          "goldenAll": 0.8863636363636364,
+          "toTreatP50": 1285777677139,
+          "toTreatP90": 1844660096938,
+          "doorWaitMean": 0,
+          "walkInsRefused": 65,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 174,
+          "redirectRate": 0.14367816091954022,
+          "redirectsMean": 0.25287356321839083,
+          "goldenRate": {
+            "cardiac_arrest": 0.8333333333333334,
+            "major_trauma": 0.9473684210526315,
+            "stemi": 0.5714285714285714,
+            "stroke": 0.7692307692307693
+          },
+          "goldenAll": 0.8222222222222222,
+          "toTreatP50": 1466078426955,
+          "toTreatP90": 2893129680960,
+          "doorWaitMean": 0,
+          "walkInsRefused": 97,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 165,
+          "redirectRate": 0.11515151515151516,
+          "redirectsMean": 0.19393939393939394,
+          "goldenRate": {
+            "cardiac_arrest": 0.6,
+            "major_trauma": 1,
+            "stemi": 0.6666666666666666,
+            "stroke": 0.6666666666666666
+          },
+          "goldenAll": 0.7954545454545454,
+          "toTreatP50": 1346419282912,
+          "toTreatP90": 2320042069397,
+          "doorWaitMean": 11272727272,
+          "walkInsRefused": 102,
+          "cancelReleases": 7
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 177,
+          "redirectRate": 0.07909604519774012,
+          "redirectsMean": 0.12994350282485875,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.42857142857142855,
+            "stroke": 0.8095238095238095
+          },
+          "goldenAll": 0.7954545454545454,
+          "toTreatP50": 1285678867012,
+          "toTreatP90": 1976502230901,
+          "doorWaitMean": 6400796591,
+          "walkInsRefused": 91,
+          "cancelReleases": 7
+        }
+      ]
+    },
+    {
+      "reportLagMinutes": 30,
+      "violationRate": 0.3,
+      "goldenroute": [
+        {
+          "strategy": "goldenroute",
+          "transports": 182,
+          "redirectRate": 0.17582417582417584,
+          "redirectsMean": 0.26373626373626374,
+          "goldenRate": {
+            "cardiac_arrest": 0.36363636363636365,
+            "major_trauma": 1,
+            "stemi": 0.7,
+            "stroke": 0.7058823529411765
+          },
+          "goldenAll": 0.7321428571428571,
+          "toTreatP50": 1470756099143,
+          "toTreatP90": 2651984831283,
+          "doorWaitMean": 11406218279,
+          "walkInsRefused": 119,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 163,
+          "redirectRate": 0.06748466257668712,
+          "redirectsMean": 0.08588957055214724,
+          "goldenRate": {
+            "cardiac_arrest": 1,
+            "major_trauma": 1,
+            "stemi": 0.9166666666666666,
+            "stroke": 0.9545454545454546
+          },
+          "goldenAll": 0.9649122807017544,
+          "toTreatP50": 1257953653273,
+          "toTreatP90": 2000348939732,
+          "doorWaitMean": 0,
+          "walkInsRefused": 86,
+          "cancelReleases": 4
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.13664596273291926,
+          "redirectsMean": 0.22981366459627328,
+          "goldenRate": {
+            "cardiac_arrest": 0.6666666666666666,
+            "major_trauma": 0.9166666666666666,
+            "stemi": 1,
+            "stroke": 0.8125
+          },
+          "goldenAll": 0.8333333333333334,
+          "toTreatP50": 1284038410789,
+          "toTreatP90": 2483057776130,
+          "doorWaitMean": 0,
+          "walkInsRefused": 95,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 168,
+          "redirectRate": 0.17261904761904762,
+          "redirectsMean": 0.35714285714285715,
+          "goldenRate": {
+            "cardiac_arrest": 0.7142857142857143,
+            "major_trauma": 1,
+            "stemi": 0.8571428571428571,
+            "stroke": 0.4375
+          },
+          "goldenAll": 0.7692307692307693,
+          "toTreatP50": 1419729966926,
+          "toTreatP90": 2874188535705,
+          "doorWaitMean": 11785714285,
+          "walkInsRefused": 76,
+          "cancelReleases": 5
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 161,
+          "redirectRate": 0.15527950310559005,
+          "redirectsMean": 0.33540372670807456,
+          "goldenRate": {
+            "cardiac_arrest": 0.7142857142857143,
+            "major_trauma": 1,
+            "stemi": 0.6666666666666666,
+            "stroke": 0.6923076923076923
+          },
+          "goldenAll": 0.7924528301886793,
+          "toTreatP50": 1448079765202,
+          "toTreatP90": 2658077819325,
+          "doorWaitMean": 18864382461,
+          "walkInsRefused": 111,
+          "cancelReleases": 9
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 166,
+          "redirectRate": 0.19879518072289157,
+          "redirectsMean": 0.3674698795180723,
+          "goldenRate": {
+            "cardiac_arrest": 0.42857142857142855,
+            "major_trauma": 0.8823529411764706,
+            "stemi": 0.6666666666666666,
+            "stroke": 0.7142857142857143
+          },
+          "goldenAll": 0.72,
+          "toTreatP50": 1531884694347,
+          "toTreatP90": 2894730336459,
+          "doorWaitMean": 88999020066,
+          "walkInsRefused": 135,
+          "cancelReleases": 8
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 155,
+          "redirectRate": 0.0967741935483871,
+          "redirectsMean": 0.16129032258064516,
+          "goldenRate": {
+            "cardiac_arrest": 0.5,
+            "major_trauma": 1,
+            "stemi": 0.8,
+            "stroke": 0.7894736842105263
+          },
+          "goldenAll": 0.8636363636363636,
+          "toTreatP50": 1279425349052,
+          "toTreatP90": 1934309274075,
+          "doorWaitMean": 0,
+          "walkInsRefused": 63,
+          "cancelReleases": 6
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 174,
+          "redirectRate": 0.16666666666666666,
+          "redirectsMean": 0.3103448275862069,
+          "goldenRate": {
+            "cardiac_arrest": 0.8333333333333334,
+            "major_trauma": 0.8947368421052632,
+            "stemi": 0.5714285714285714,
+            "stroke": 0.6153846153846154
+          },
+          "goldenAll": 0.7555555555555555,
+          "toTreatP50": 1478565048142,
+          "toTreatP90": 2840487152490,
+          "doorWaitMean": 37548079359,
+          "walkInsRefused": 95,
+          "cancelReleases": 8,
+          "cancelHandovers": 1
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 165,
+          "redirectRate": 0.12727272727272726,
+          "redirectsMean": 0.23636363636363636,
+          "goldenRate": {
+            "cardiac_arrest": 0.6,
+            "major_trauma": 1,
+            "stemi": 0.6666666666666666,
+            "stroke": 0.6666666666666666
+          },
+          "goldenAll": 0.7954545454545454,
+          "toTreatP50": 1346452262660,
+          "toTreatP90": 2320042069397,
+          "doorWaitMean": 13454545454,
+          "walkInsRefused": 100,
+          "cancelReleases": 7
+        },
+        {
+          "strategy": "goldenroute",
+          "transports": 177,
+          "redirectRate": 0.10734463276836158,
+          "redirectsMean": 0.1751412429378531,
+          "goldenRate": {
+            "cardiac_arrest": 0.8,
+            "major_trauma": 1,
+            "stemi": 0.42857142857142855,
+            "stroke": 0.7619047619047619
+          },
+          "goldenAll": 0.7727272727272727,
+          "toTreatP50": 1295133560030,
+          "toTreatP90": 2096599275347,
+          "doorWaitMean": 6400796591,
+          "walkInsRefused": 86,
+          "cancelReleases": 7
+        }
+      ]
+    }
+  ]
+}
