@@ -5,6 +5,7 @@
 //	SWEEP_MS    TTL 회수 주기 (기본 500ms — KPI "노쇼 해제 3초 이내"의 상한을 정한다)
 //	KAFKA_BROKERS  쉼표 구분 브로커 목록. 비우면 Redpanda 없이 HTTP 전용·로그 출력으로 돈다.
 //	KAFKA_GROUP    소비자 그룹 (기본 stated)
+//	KAFKA_INSTANCE_ID  그룹 내 고유하고 재시작 후에도 유지되는 ID (기본 호스트명)
 package main
 
 import (
@@ -25,6 +26,7 @@ import (
 	"github.com/goldenroute/state/internal/noshow"
 	"github.com/goldenroute/state/internal/stream"
 	"github.com/redis/go-redis/v9"
+	"github.com/twmb/franz-go/pkg/kgo"
 )
 
 func env(k, def string) string {
@@ -56,16 +58,31 @@ func main() {
 			os.Exit(1)
 		}
 		defer prod.Close()
-		sink = stream.KafkaSink{Client: prod, Log: log}
+		// bed.events 는 Lua 가 쌓은 아웃박스를 릴레이가 옮긴다. 종료 시 마지막으로 비운 뒤 프로듀서를 닫는다.
+		relay := &stream.Relay{Redis: rdb, Log: log, Produce: func(ctx context.Context, recs ...*kgo.Record) error {
+			return prod.ProduceSync(ctx, recs...).FirstErr()
+		}}
+		relayDone := make(chan struct{})
+		go func() { defer close(relayDone); relay.Run(ctx, 200*time.Millisecond) }()
+		defer func() { <-relayDone }()
+		sink = stream.OutboxSink{Relay: relay}
 
 		cons, err := stream.NewConsumerClient(brokers, env("KAFKA_GROUP", "stated"))
 		if err != nil {
 			log.Error("kafka consumer", "err", err)
 			os.Exit(1)
 		}
-		defer cons.Close()
 		w := &stream.Worker{Store: store, Redis: rdb, Policy: noshow.DefaultPolicy(), Sink: sink, Log: log}
-		go stream.Consume(ctx, cons, w, log)
+		consumerDone := make(chan struct{})
+		go func() {
+			defer close(consumerDone)
+			stream.Consume(ctx, cons, w, log)
+		}()
+		defer func() {
+			<-consumerDone
+			// 정적 멤버는 보통 탈퇴 요청 없이 닫혀 재시작 시 기존 할당을 유지한다.
+			cons.CloseAllowingRebalance()
+		}()
 		hub := gateway.NewHub(log)
 		if err := hub.Run(ctx, brokers, stream.TopicBed, stream.TopicDispatch, stream.TopicTelemetry); err != nil {
 			log.Error("gateway", "err", err)

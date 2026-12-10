@@ -9,3 +9,4 @@ pub mod cost;
 pub mod dispatch;
 pub mod graph;
 pub mod osm;
+mod spatial;
