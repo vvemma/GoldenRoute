@@ -71,11 +71,36 @@ func TestStatuses(t *testing.T) {
 	}
 	s := statuses[0]
 	if s.HospitalID != "TEST001" || s.Name != "가상 응급의료기관" || s.Lat != 37.5 || s.Lng != 127 || s.Capacity != 4 || s.At == 0 ||
-		!reflect.DeepEqual(s.Capabilities, []string{"CT", "ANGIO", "ECMO", "VENTILATOR"}) {
+		!reflect.DeepEqual(s.Capabilities, []string{"CT", "ANGIOGRAPHY", "ECMO", "VENTILATOR"}) {
 		t.Fatalf("status: %+v", s)
 	}
 	if statuses[1].Capacity != 0 || !strings.Contains(logs.String(), "과밀") {
 		t.Fatalf("negative capacity/log: %+v %s", statuses[1], logs.String())
+	}
+}
+
+func TestServiceKeyUnescape(t *testing.T) {
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	for _, tt := range []struct {
+		name, input, want string
+	}{
+		{name: "encoded key", input: "key%2Bpart%2Fend", want: "key+part/end"},
+		{name: "invalid escape uses original", input: "key%ZZpart", want: "key%ZZpart"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			c := NewClient(tt.input, logger)
+			var got string
+			c.http.Transport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				got = r.URL.Query().Get("serviceKey")
+				return reply(200, `<response><header><resultCode>00</resultCode></header><body><items><item><hpid>TEST001</hpid></item></items><totalCount>1</totalCount></body></response>`), nil
+			})
+			if _, err := c.pages(context.Background(), "test", "Q0"); err != nil {
+				t.Fatal(err)
+			}
+			if got != tt.want {
+				t.Fatalf("serviceKey = %q, want %q", got, tt.want)
+			}
+		})
 	}
 }
 

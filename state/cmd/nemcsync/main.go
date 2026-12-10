@@ -1,4 +1,5 @@
 // nemcsync 는 공공데이터의 서울 응급의료기관 현황을 hospital.events 로 발행한다.
+// NEMC_SERVICE_KEY 에는 공공데이터포털의 디코딩(Decoding) 키를 지정한다.
 package main
 
 import (

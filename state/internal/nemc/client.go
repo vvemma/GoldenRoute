@@ -26,8 +26,14 @@ type Client struct {
 }
 
 func NewClient(key string, log *slog.Logger) *Client {
+	key = strings.TrimSpace(key)
+	if strings.Contains(key, "%") {
+		if decoded, err := url.QueryUnescape(key); err == nil {
+			key = decoded
+		}
+	}
 	return &Client{
-		key: strings.TrimSpace(key),
+		key: key,
 		http: &http.Client{Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
 			return http.ErrUseLastResponse
 		}},
@@ -105,7 +111,7 @@ func (c *Client) Statuses(ctx context.Context, hospitals map[string]Hospital) ([
 		}
 		s := stream.HospitalStatus{HospitalID: id, Name: h.Name, Lat: h.Lat, Lng: h.Lng, Capacity: beds, At: now}
 		for _, cap := range []struct{ value, name string }{
-			{v.CT, "CT"}, {v.MRI, "MRI"}, {v.Angio, "ANGIO"}, {v.ECMO, "ECMO"}, {v.Venti, "VENTILATOR"},
+			{v.CT, "CT"}, {v.MRI, "MRI"}, {v.Angio, "ANGIOGRAPHY"}, {v.ECMO, "ECMO"}, {v.Venti, "VENTILATOR"},
 		} {
 			if strings.EqualFold(strings.TrimSpace(cap.value), "Y") {
 				s.Capabilities = append(s.Capabilities, cap.name)

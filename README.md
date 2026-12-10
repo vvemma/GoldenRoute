@@ -54,7 +54,7 @@ cd dashboard; npm install; npm run dev
 
 http://localhost:5173 을 연다. 백엔드 없이 화면만 볼 때는 http://localhost:5173/?mode=mock
 
-서울 응급의료기관 공공데이터 수집기는 공공데이터포털에서 발급한 **디코딩된** 인증키를 환경 변수 `NEMC_SERVICE_KEY` 에 설정한 뒤 `docker compose --profile app --profile nemc up -d --build` 로 실행한다. `SYNC_INTERVAL` 은 Go 시간 형식(예: `60s`, 기본 60초)이며 기본정보는 시작 시 한 번 조회하고 가용병상은 매 주기 조회한다. `hospital.events` 의 `capacity` 에 API 의 가용 병상(`hvec`)을 그대로 보내므로, stated 가 이를 총 병상 수로 취급하고 선점·입원 수를 다시 차감하는 현재 구현에서는 실제 가용 수보다 적게 계산될 수 있다. 실제 이송 판단에는 사용하지 말고 병원에 직접 확인한다. `fleetsim` 과 동시에 실행하면 같은 토픽에 서로 다른 병원 정보가 발행된다.
+서울 응급의료기관 공공데이터 수집기는 공공데이터포털에서 발급한 **디코딩(Decoding) 키**를 환경 변수 `NEMC_SERVICE_KEY` 에 설정한 뒤 `docker compose --profile app --profile nemc up -d --build` 로 실행한다. 인코딩(Encoding) 키를 지정하면 `%` 인코딩을 한 번 디코딩한다. `SYNC_INTERVAL` 은 Go 시간 형식(예: `60s`, 기본 60초)이며 기본정보는 시작 시 한 번 조회하고 가용병상은 매 주기 조회한다. `hospital.events` 의 `capacity` 에 API 의 가용 병상(`hvec`)을 그대로 보내므로, stated 가 이를 총 병상 수로 취급하고 선점·입원 수를 다시 차감하는 현재 구현에서는 실제 가용 수보다 적게 계산될 수 있다. 실제 이송 판단에는 사용하지 말고 병원에 직접 확인한다. `fleetsim` 과 동시에 실행하면 같은 토픽에 서로 다른 병원 정보가 발행된다.
 
 ## 상태 서비스 API
 

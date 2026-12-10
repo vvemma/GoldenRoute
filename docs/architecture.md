@@ -75,7 +75,7 @@ P_resource = ∞  (필수 자원 부재 또는 가용 병상 0)
 | `bed.events` | hospitalId | 6 | stated(Lua 전이 결과) → 엔진 재배차, PostGIS 투영, 대시보드 |
 
 메시지 형식은 `stream/events.go` 가 기준이다.
-공공데이터 수집기는 장비 가용 시 `capabilities` 에 `CT`, `MRI`, `ANGIO`, `ECMO`, `VENTILATOR` 를 넣는다.
+공공데이터 수집기는 장비 가용 시 `capabilities` 에 `CT`, `MRI`, `ANGIOGRAPHY`, `ECMO`, `VENTILATOR` 를 넣는다.
 수집기의 `capacity` 는 API 가 보고한 가용 병상 수이지만 stated 는 총량으로 처리하므로 선점·입원을 다시 차감한다.
 
 ```mermaid
