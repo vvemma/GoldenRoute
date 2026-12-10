@@ -1,11 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BUCKET_MS, BUCKETS, emptyMetrics, recordSnapshot, recordTransition, series } from './src/metrics.ts';
+import { hospitalLabel } from './src/mapLabels.ts';
 
 const now = 1_000_000;
 const event = (overrides = {}) => ({
   reservationId: 'r1', hospitalId: 'h1', from: 'SOFT_LOCKED', to: 'RELEASED',
   reason: 'cancel', atMs: now, ...overrides,
+});
+
+test('병원 라벨은 줌에 따라 이름과 대기 수를 줄인다', () => {
+  assert.equal(hospitalLabel('병원', 4, 10, 2, 10.99), '4/10');
+  assert.equal(hospitalLabel('병원', 4, 10, 2, 11), '병원 4/10 대기 2');
+  assert.equal(hospitalLabel('병원', 4, 10, 0, 12), '병원 4/10');
 });
 
 test('병상 표본은 버킷별 마지막 폴링을 쓰고 누락과 병원을 구분한다', () => {
