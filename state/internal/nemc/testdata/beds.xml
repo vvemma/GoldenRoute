@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<response><header><resultCode>00</resultCode><resultMsg>NORMAL SERVICE.</resultMsg></header>
+<body><items>
+<item><hpid>TEST001</hpid><hvec>4</hvec><hvctayn>Y</hvctayn><hvmriayn>N</hvmriayn><hvangioayn>Y</hvangioayn><hvecmoayn>Y</hvecmoayn><hvventiayn>Y</hvventiayn></item>
+<item><hpid>TEST002</hpid><hvec>-3</hvec><hvctayn>N</hvctayn></item>
+</items><numOfRows>100</numOfRows><pageNo>1</pageNo><totalCount>2</totalCount></body></response>
