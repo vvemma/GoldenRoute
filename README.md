@@ -83,4 +83,4 @@ http://localhost:5173 을 연다. 백엔드 없이 화면만 볼 때는 http://l
 - [ ] `bed.events` 아웃박스(Redis Stream)
 - [ ] 엔진 HTTP/gRPC 서비스화, CH/CCH
 - [x] 시나리오 생성기, A/B 비교 시뮬레이터 `cmd/absim` — 실제 Lua 상태 머신으로 Baseline 과 비교, 결과는 [`docs/ab-simulation.md`](docs/ab-simulation.md)
-- [ ] 상태 지연·선점 위반 민감도 실험
+- [x] 상태 지연·선점 위반 민감도 실험 — 보고 30분 지연·위반 30% 에서도 재이송률 40% → 14%

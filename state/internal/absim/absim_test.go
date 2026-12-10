@@ -74,3 +74,18 @@ func TestPercentile(t *testing.T) {
 		t.Fatal("percentile")
 	}
 }
+
+// 보고 지연·선점 위반이 있으면 도착 후 병상이 없는 경우가 생기고, 그래도 모든 사고가 끝까지 처리돼야 한다.
+func TestGoldenRouteDegraded(t *testing.T) {
+	sc := Generate(ScenarioConfig{Name: "t", Seed: 5, Duration: 4 * time.Hour, IncidentsPerMin: 0.4, WalkInScale: 1.6})
+	g, err := RunGoldenRouteWith(sc, GoldenOptions{ReportLag: 20 * time.Minute, ViolationRate: 0.5, Seed: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(g.Outcomes) != len(sc.Incidents) {
+		t.Fatalf("%d outcomes for %d incidents", len(g.Outcomes), len(sc.Incidents))
+	}
+	if m := Measure(g); m.RedirectRate == 0 {
+		t.Fatalf("expected some redirects under lag+violation, got %+v", m)
+	}
+}

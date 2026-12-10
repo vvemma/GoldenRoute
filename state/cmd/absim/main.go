@@ -3,6 +3,7 @@
 //	go run ./cmd/absim            # 표 출력
 //	go run ./cmd/absim -json      # JSON
 //	go run ./cmd/absim -seeds 10  # 시나리오마다 시드 10개 평균
+//	go run ./cmd/absim -sensitivity  # 병원 보고 지연·선점 위반 민감도(야간 포화)
 package main
 
 import (
@@ -19,7 +20,12 @@ import (
 func main() {
 	seeds := flag.Int("seeds", 5, "시나리오마다 돌릴 시드 수")
 	asJSON := flag.Bool("json", false, "JSON 출력")
+	sens := flag.Bool("sensitivity", false, "보고 지연·선점 위반 민감도 표")
 	flag.Parse()
+	if *sens {
+		sensitivity(*seeds)
+		return
+	}
 
 	gangnam := absim.Point{Lat: 37.4979, Lng: 127.0276}
 	configs := []absim.ScenarioConfig{
@@ -98,4 +104,36 @@ func rel(base, v float64) string {
 		return "–"
 	}
 	return fmt.Sprintf("%+.0f%%", (v-base)/base*100)
+}
+
+// sensitivity 는 GoldenRoute 의 전제(병원이 즉시 정확히 보고하고 선점을 지킨다)를 깨뜨려 본다.
+func sensitivity(seeds int) {
+	cfg := absim.ScenarioConfig{Name: "야간 포화", Duration: 8 * time.Hour, IncidentsPerMin: 0.35, CancelRate: 0.03, WalkInScale: 1.6}
+	var scs []absim.Scenario
+	var base []absim.Metrics
+	for s := 1; s <= seeds; s++ {
+		cfg.Seed = uint64(s * 1000)
+		sc := absim.Generate(cfg)
+		scs = append(scs, sc)
+		base = append(base, absim.Measure(absim.RunBaseline(sc)))
+	}
+	b := mean(base)
+	fmt.Printf("\n## 민감도: %s (시드 %d개 평균)\n\n", cfg.Name, seeds)
+	fmt.Println("| 보고 지연 | 선점 위반 | 재이송률 | 건당 재이송 | 골든타임 준수율 | 처치까지 p90 |")
+	fmt.Println("|---:|---:|---:|---:|---:|---:|")
+	fmt.Printf("| Baseline | | %.1f%% | %.2f | %.1f%% | %.1f분 |\n", b.redirect*100, b.redirects, b.golden*100, b.p90)
+	for _, lag := range []time.Duration{0, 5 * time.Minute, 15 * time.Minute, 30 * time.Minute} {
+		for _, v := range []float64{0, 0.1, 0.3} {
+			var ms []absim.Metrics
+			for i, sc := range scs {
+				g, err := absim.RunGoldenRouteWith(sc, absim.GoldenOptions{ReportLag: lag, ViolationRate: v, Seed: uint64(i + 1)})
+				if err != nil {
+					log.Fatal(err)
+				}
+				ms = append(ms, absim.Measure(g))
+			}
+			g := mean(ms)
+			fmt.Printf("| %.0f분 | %.0f%% | %.1f%% | %.2f | %.1f%% | %.1f분 |\n", lag.Minutes(), v*100, g.redirect*100, g.redirects, g.golden*100, g.p90)
+		}
+	}
 }
