@@ -117,6 +117,7 @@ type result struct {
 	DeviationExpected int          `json:"deviation_expected"`
 	DeviationMissing  int          `json:"deviation_missing"`
 	Transitions       int          `json:"transitions"`
+	FetchErrors       int          `json:"fetch_errors"`
 	ObservationSecs   float64      `json:"observation_seconds"`
 	Throughput        float64      `json:"transitions_per_second"`
 }
@@ -126,6 +127,7 @@ type measurements struct {
 	assign, first  map[string]time.Time
 	deviate, freed map[string]time.Time
 	transitions    int
+	fetchErrors    int
 	handover       map[string]stream.Dispatch
 }
 
@@ -166,7 +168,7 @@ func (m *measurements) result(run string, elapsed time.Duration) result {
 	r := result{Run: run, Assign: latency(m.assign, m.first), Deviation: latency(m.deviate, m.freed),
 		AssignExpected: len(m.assign), AssignMissing: missing(m.assign, m.first),
 		DeviationExpected: len(m.deviate), DeviationMissing: missing(m.deviate, m.freed),
-		Transitions: m.transitions, ObservationSecs: elapsed.Seconds()}
+		Transitions: m.transitions, FetchErrors: m.fetchErrors, ObservationSecs: elapsed.Seconds()}
 	if r.ObservationSecs > 0 {
 		r.Throughput = float64(r.Transitions) / r.ObservationSecs
 	}
@@ -233,7 +235,8 @@ func run(ctx context.Context, c config) (result, error) {
 		return result{}, fmt.Errorf("producer: %w", err)
 	}
 	defer prod.Close()
-	cons, err := kgo.NewClient(kgo.SeedBrokers(c.brokers...), kgo.ConsumeTopics(stream.TopicBed), kgo.ConsumeResetOffset(kgo.NewOffset().AtStart()))
+	cons, err := kgo.NewClient(kgo.SeedBrokers(c.brokers...), kgo.ConsumeTopics(stream.TopicBed),
+		kgo.ConsumeResetOffset(kgo.NewOffset().AfterMilli(time.Now().Add(-time.Minute).UnixMilli())))
 	if err != nil {
 		return result{}, fmt.Errorf("consumer: %w", err)
 	}
@@ -253,6 +256,9 @@ func run(ctx context.Context, c config) (result, error) {
 				return
 			}
 			fetches.EachError(func(topic string, partition int32, err error) {
+				m.mu.Lock()
+				m.fetchErrors++
+				m.mu.Unlock()
 				slog.Warn("fetch", "topic", topic, "partition", partition, "error", err)
 			})
 			fetches.EachRecord(func(r *kgo.Record) {
@@ -314,26 +320,31 @@ func run(ctx context.Context, c config) (result, error) {
 	}
 
 	assigns := make([]*kgo.Record, 0, c.ambulances)
-	start := time.Now()
+	preparedAt := time.Now()
 	for i := 0; i < c.ambulances; i++ {
 		id := fmt.Sprintf("%s-A%d", prefix, i)
 		hospital := fmt.Sprintf("%s-H%d", prefix, i%c.hospitals)
 		d := stream.Dispatch{Type: "assign", ReservationID: id, AmbulanceID: id, HospitalID: hospital,
 			HospitalLat: 37.5796, HospitalLng: 126.999, KTAS: 3, ETASeconds: 720,
-			Route: [][2]float64{{37.5547, 126.9707}, {37.5796, 126.999}}, At: start.UnixMilli()}
+			Route: [][2]float64{{37.5547, 126.9707}, {37.5796, 126.999}}, At: preparedAt.UnixMilli()}
 		rec, err := record(stream.TopicDispatch, id, d)
 		if err != nil {
 			return result{}, err
 		}
 		assigns = append(assigns, rec)
 		m.mu.Lock()
-		m.assign[id] = start
 		if i >= int(float64(c.ambulances)*c.deviate/100) {
 			d.Type = "handover"
 			m.handover[id] = d
 		}
 		m.mu.Unlock()
 	}
+	start := time.Now()
+	m.mu.Lock()
+	for _, rec := range assigns {
+		m.assign[string(rec.Key)] = start
+	}
+	m.mu.Unlock()
 	if err := send(ctx, prod, assigns); err != nil {
 		return result{}, err
 	}
@@ -354,7 +365,12 @@ waitFirst:
 			deadline.Stop()
 			return result{}, ctx.Err()
 		case <-deadline.C:
+			slog.Warn("최초 전이 대기 시간 초과")
 			break waitFirst
+		case err := <-errs:
+			poll.Stop()
+			deadline.Stop()
+			return result{}, err
 		case <-poll.C:
 		}
 	}
@@ -426,8 +442,8 @@ func main() {
 				fmt.Printf("%-18s %8s %10s %10s %10s %10s\n", "측정(ms)", "건수", "p50", "p95", "p99", "max")
 				fmt.Printf("%-18s %8d %10.3f %10.3f %10.3f %10.3f\n", "assign", r.Assign.Count, r.Assign.P50, r.Assign.P95, r.Assign.P99, r.Assign.Max)
 				fmt.Printf("%-18s %8d %10.3f %10.3f %10.3f %10.3f\n", "deviation", r.Deviation.Count, r.Deviation.P50, r.Deviation.P95, r.Deviation.P99, r.Deviation.Max)
-				fmt.Printf("전이: %d, 관측: %.2fs, 처리량: %.2f/s\n유실: assign %d/%d, deviation %d/%d\n",
-					r.Transitions, r.ObservationSecs, r.Throughput, r.AssignMissing, r.AssignExpected, r.DeviationMissing, r.DeviationExpected)
+				fmt.Printf("전이: %d, 관측: %.2fs, 처리량: %.2f/s, fetch 오류: %d\n유실: assign %d/%d, deviation %d/%d\n",
+					r.Transitions, r.ObservationSecs, r.Throughput, r.FetchErrors, r.AssignMissing, r.AssignExpected, r.DeviationMissing, r.DeviationExpected)
 			}
 		}
 	}
