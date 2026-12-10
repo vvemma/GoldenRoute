@@ -67,10 +67,6 @@ impl SpatialIndex {
         Some(index)
     }
 
-    pub(crate) fn node_count(&self) -> usize {
-        self.points.len()
-    }
-
     fn build_bounds(&mut self, start: usize, end: usize) -> usize {
         let mut min = [f64::INFINITY; 3];
         let mut max = [f64::NEG_INFINITY; 3];

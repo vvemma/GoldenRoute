@@ -2,6 +2,7 @@ use petgraph::graph::{DiGraph, EdgeIndex, NodeIndex};
 use petgraph::visit::EdgeRef;
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap};
+use std::ops::{Deref, DerefMut};
 
 use crate::spatial::SpatialIndex;
 
@@ -20,12 +21,33 @@ pub struct Road {
 /// 도로망. 노드 = 교차점, 간선 = 방향 있는 도로 구간.
 #[derive(Default)]
 pub struct RoadGraph {
-    pub g: DiGraph<LatLng, Road>,
+    pub g: IndexedGraph,
     /// 간선별 실시간 정체 계수(1.0 = 자유 흐름, 2.0 = 두 배 느림). 비어 있으면 1.0.
     pub congestion: HashMap<EdgeIndex, f64>,
     /// 긴급차량 우선신호·양보로 얻는 속도 배율.
     pub siren_factor: f64,
+}
+
+/// 공개 그래프가 변경되면 공간 인덱스를 무효화한다.
+#[derive(Default)]
+pub struct IndexedGraph {
+    graph: DiGraph<LatLng, Road>,
     spatial: Option<SpatialIndex>,
+}
+
+impl Deref for IndexedGraph {
+    type Target = DiGraph<LatLng, Road>;
+
+    fn deref(&self) -> &Self::Target {
+        &self.graph
+    }
+}
+
+impl DerefMut for IndexedGraph {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        self.spatial = None;
+        &mut self.graph
+    }
 }
 
 impl RoadGraph {
@@ -37,13 +59,12 @@ impl RoadGraph {
     }
 
     pub fn add_node(&mut self, p: LatLng) -> NodeIndex {
-        self.spatial = None;
         self.g.add_node(p)
     }
 
     /// 노드 추가 또는 공개 그래프의 좌표 변경이 끝난 뒤 공간 인덱스를 다시 만든다.
     pub fn build_index(&mut self) {
-        self.spatial = SpatialIndex::build(&self.g);
+        self.g.spatial = SpatialIndex::build(&self.g.graph);
     }
 
     pub fn add_road(&mut self, a: NodeIndex, b: NodeIndex, speed_kmh: f64, oneway: bool) {
@@ -84,11 +105,9 @@ impl RoadGraph {
 
     /// 가장 가까운 노드. 인덱스가 없으면 선형 탐색한다.
     pub fn nearest_node(&self, p: LatLng) -> Option<NodeIndex> {
-        if let Some(index) = &self.spatial {
-            if index.node_count() == self.g.node_count() {
-                if let Some(result) = index.nearest(&self.g, p) {
-                    return result;
-                }
+        if let Some(index) = &self.g.spatial {
+            if let Some(result) = index.nearest(&self.g, p) {
+                return result;
             }
         }
         self.g
@@ -283,6 +302,32 @@ mod tests {
         rg.add_node(invalid);
         rg.build_index();
         assert_eq!(rg.nearest_node(p), linear_nearest(&rg, p));
+    }
+
+    #[test]
+    fn direct_coordinate_change_invalidates_index() {
+        let mut rg = RoadGraph::new();
+        let p = LatLng { lat: 0.0, lng: 0.0 };
+        let first = rg.add_node(p);
+        for i in 0..30 {
+            rg.add_node(LatLng {
+                lat: 60.0,
+                lng: i as f64,
+            });
+        }
+        let moved = rg.add_node(LatLng {
+            lat: 80.0,
+            lng: 180.0,
+        });
+        rg.build_index();
+        rg.g[first] = LatLng {
+            lat: 10.0,
+            lng: 0.0,
+        };
+        rg.g[moved] = p;
+        assert_eq!(rg.nearest_node(p), Some(moved));
+        rg.build_index();
+        assert_eq!(rg.nearest_node(p), Some(moved));
     }
 
     #[test]

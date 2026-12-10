@@ -50,6 +50,10 @@ fn main() {
     );
 
     let nodes: Vec<_> = rg.g.node_indices().collect();
+    if nodes.is_empty() {
+        println!("graph has no nodes; benchmarks skipped");
+        return;
+    }
     let mut snap_rng = Rng(0x1234_5678_9ABC_DEF0);
     let mut snap_ns = Vec::with_capacity(10_000);
     for _ in 0..10_000 {
