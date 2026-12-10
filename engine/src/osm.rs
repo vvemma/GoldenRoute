@@ -5,7 +5,7 @@
 
 use crate::graph::{LatLng, RoadGraph};
 use osmpbf::{Element, ElementReader};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 struct Way {
@@ -93,25 +93,158 @@ pub fn load(path: impl AsRef<Path>) -> Result<RoadGraph, osmpbf::Error> {
         }
     })?;
 
+    let coords: HashMap<_, _> = coords
+        .into_iter()
+        .filter_map(|(id, point)| point.map(|point| (id, point)))
+        .collect();
+    Ok(build_graph(&ways, &coords))
+}
+
+fn build_graph(ways: &[Way], coords: &HashMap<i64, LatLng>) -> RoadGraph {
+    let mut owners = HashMap::<i64, usize>::new();
+    for way in ways {
+        let mut seen = HashSet::new();
+        for &id in &way.refs {
+            if seen.insert(id) {
+                *owners.entry(id).or_default() += 1;
+            }
+        }
+    }
+
     let mut rg = RoadGraph::new();
     let mut index = HashMap::new();
-    for w in &ways {
-        let nodes: Vec<_> = w
-            .refs
-            .iter()
-            .filter_map(|r| {
-                let p = coords.get(r).copied().flatten()?;
-                Some(*index.entry(*r).or_insert_with(|| rg.add_node(p)))
-            })
-            .collect();
-        for pair in nodes.windows(2) {
-            match w.oneway {
-                Oneway::No => rg.add_road(pair[0], pair[1], w.speed_kmh, false),
-                Oneway::Forward => rg.add_road(pair[0], pair[1], w.speed_kmh, true),
-                Oneway::Reverse => rg.add_road(pair[1], pair[0], w.speed_kmh, true),
+    for way in ways {
+        let mut retained = Vec::new();
+        for (i, &id) in way.refs.iter().enumerate() {
+            if (i == 0 || i + 1 == way.refs.len() || owners.get(&id).copied().unwrap_or(0) > 1)
+                && coords.contains_key(&id)
+            {
+                let node = *index.entry(id).or_insert_with(|| rg.add_node(coords[&id]));
+                retained.push((i, node));
+            }
+        }
+        for pair in retained.windows(2) {
+            let (start, from) = pair[0];
+            let (end, to) = pair[1];
+            let Some(length_m) = way.refs[start..=end]
+                .windows(2)
+                .map(|ids| {
+                    Some(crate::graph::haversine(
+                        *coords.get(&ids[0])?,
+                        *coords.get(&ids[1])?,
+                    ))
+                })
+                .sum::<Option<f64>>()
+            else {
+                continue;
+            };
+            match way.oneway {
+                Oneway::No => rg.add_road_with_length(from, to, way.speed_kmh, length_m, false),
+                Oneway::Forward => rg.add_road_with_length(from, to, way.speed_kmh, length_m, true),
+                Oneway::Reverse => rg.add_road_with_length(to, from, way.speed_kmh, length_m, true),
             }
         }
     }
     rg.build_index();
-    Ok(rg)
+    rg
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::graph::haversine;
+
+    fn coords() -> HashMap<i64, LatLng> {
+        [
+            (
+                1,
+                LatLng {
+                    lat: 37.5,
+                    lng: 127.0,
+                },
+            ),
+            (
+                2,
+                LatLng {
+                    lat: 37.5,
+                    lng: 127.001,
+                },
+            ),
+            (
+                3,
+                LatLng {
+                    lat: 37.5,
+                    lng: 127.002,
+                },
+            ),
+            (
+                4,
+                LatLng {
+                    lat: 37.501,
+                    lng: 127.001,
+                },
+            ),
+            (
+                5,
+                LatLng {
+                    lat: 37.502,
+                    lng: 127.001,
+                },
+            ),
+        ]
+        .into_iter()
+        .collect()
+    }
+
+    #[test]
+    fn compresses_way_shape_points_and_preserves_forward_oneway() {
+        let way = Way {
+            refs: vec![1, 2, 3],
+            speed_kmh: 30.0,
+            oneway: Oneway::Forward,
+        };
+        let rg = build_graph(&[way], &coords());
+        let nodes: Vec<_> = rg.g.node_indices().collect();
+        assert_eq!(rg.node_count(), 2);
+        assert_eq!(rg.edge_count(), 1);
+        assert_eq!(
+            rg.travel_times(nodes[0], &[nodes[1]])[0],
+            (haversine(coords()[&1], coords()[&2]) + haversine(coords()[&2], coords()[&3]))
+                / (30.0 / 3.6 * rg.siren_factor)
+        );
+        assert!(rg.travel_times(nodes[1], &[nodes[0]])[0].is_infinite());
+    }
+
+    #[test]
+    fn compresses_reverse_oneway_without_changing_direction() {
+        let way = Way {
+            refs: vec![1, 2, 3],
+            speed_kmh: 30.0,
+            oneway: Oneway::Reverse,
+        };
+        let rg = build_graph(&[way], &coords());
+        let nodes: Vec<_> = rg.g.node_indices().collect();
+        assert_eq!(rg.edge_count(), 1);
+        assert!(rg.travel_times(nodes[0], &[nodes[1]])[0].is_infinite());
+        assert!(rg.travel_times(nodes[1], &[nodes[0]])[0].is_finite());
+    }
+
+    #[test]
+    fn keeps_shape_point_shared_by_distinct_ways() {
+        let ways = [
+            Way {
+                refs: vec![1, 2, 3],
+                speed_kmh: 30.0,
+                oneway: Oneway::No,
+            },
+            Way {
+                refs: vec![4, 2, 5],
+                speed_kmh: 30.0,
+                oneway: Oneway::No,
+            },
+        ];
+        let rg = build_graph(&ways, &coords());
+        assert_eq!(rg.node_count(), 5);
+        assert_eq!(rg.edge_count(), 8);
+    }
 }

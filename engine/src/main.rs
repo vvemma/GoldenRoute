@@ -27,19 +27,42 @@ impl Rng {
 
 fn main() {
     let t0 = Instant::now();
-    let rg = match std::env::args().nth(1) {
+    let mut path = None;
+    let mut shape_points = 0;
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
+        if arg == "--shape-points" {
+            shape_points = args
+                .next()
+                .expect("--shape-points 뒤에 k 값이 필요합니다")
+                .parse()
+                .expect("k 값은 0 이상의 정수여야 합니다");
+        } else {
+            path = Some(arg);
+        }
+    }
+    let rg = match path {
         Some(path) => osm::load(&path).expect("OSM PBF 읽기 실패"),
         // 강남·서초 일대 크기: 150×150 교차점, 간격 100m ≈ 15km × 15km
         None => {
-            RoadGraph::synthetic_grid(
+            let n = 150;
+            let (rg, _, raw_nodes, raw_edges) = RoadGraph::synthetic_grid_with_shape_points(
                 LatLng {
                     lat: 37.45,
                     lng: 126.95,
                 },
-                150,
+                n,
                 100.0,
-            )
-            .0
+                shape_points,
+            );
+            if shape_points > 0 {
+                println!(
+                    "shape-point input: {raw_nodes} nodes, {raw_edges} edges; compressed: {} nodes, {} edges",
+                    rg.node_count(),
+                    rg.edge_count()
+                );
+            }
+            rg
         }
     };
     println!(

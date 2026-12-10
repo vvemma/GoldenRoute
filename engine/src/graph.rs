@@ -1,3 +1,4 @@
+use petgraph::algo::kosaraju_scc;
 use petgraph::graph::{DiGraph, EdgeIndex, NodeIndex};
 use petgraph::visit::EdgeRef;
 use std::cmp::Ordering;
@@ -33,6 +34,7 @@ pub struct RoadGraph {
 pub struct IndexedGraph {
     graph: DiGraph<LatLng, Road>,
     spatial: Option<SpatialIndex>,
+    snap_nodes: Option<Vec<NodeIndex>>,
 }
 
 impl Deref for IndexedGraph {
@@ -46,6 +48,7 @@ impl Deref for IndexedGraph {
 impl DerefMut for IndexedGraph {
     fn deref_mut(&mut self) -> &mut Self::Target {
         self.spatial = None;
+        self.snap_nodes = None;
         &mut self.graph
     }
 }
@@ -64,11 +67,27 @@ impl RoadGraph {
 
     /// 노드 추가 또는 공개 그래프의 좌표 변경이 끝난 뒤 공간 인덱스를 다시 만든다.
     pub fn build_index(&mut self) {
-        self.g.spatial = SpatialIndex::build(&self.g.graph);
+        let snap_nodes = kosaraju_scc(&self.g.graph)
+            .into_iter()
+            .max_by_key(Vec::len)
+            .unwrap_or_default();
+        self.g.spatial = SpatialIndex::build(&self.g.graph, &snap_nodes);
+        self.g.snap_nodes = Some(snap_nodes);
     }
 
     pub fn add_road(&mut self, a: NodeIndex, b: NodeIndex, speed_kmh: f64, oneway: bool) {
         let length_m = haversine(self.g[a], self.g[b]);
+        self.add_road_with_length(a, b, speed_kmh, length_m, oneway);
+    }
+
+    pub(crate) fn add_road_with_length(
+        &mut self,
+        a: NodeIndex,
+        b: NodeIndex,
+        speed_kmh: f64,
+        length_m: f64,
+        oneway: bool,
+    ) {
         self.g.add_edge(
             a,
             b,
@@ -111,7 +130,11 @@ impl RoadGraph {
             }
         }
         self.g
-            .node_indices()
+            .snap_nodes
+            .as_deref()
+            .map(|nodes| nodes.iter().copied().collect::<Vec<_>>())
+            .unwrap_or_else(|| self.g.node_indices().collect())
+            .into_iter()
             .min_by(|&a, &b| haversine(self.g[a], p).total_cmp(&haversine(self.g[b], p)))
     }
 
@@ -160,16 +183,51 @@ impl RoadGraph {
     /// 서울 도심 크기의 격자 도로망(테스트·벤치마크용).
     /// `n`×`n` 교차점, 간격 `spacing_m`, 10줄마다 간선도로(60km/h), 나머지 이면도로(30km/h).
     pub fn synthetic_grid(origin: LatLng, n: usize, spacing_m: f64) -> (Self, Vec<NodeIndex>) {
+        let (graph, ids, _, _) = Self::synthetic_grid_with_shape_points(origin, n, spacing_m, 0);
+        (graph, ids)
+    }
+
+    /// 모양점 `k`개를 거치는 격자를 만든 뒤 교차점만 남긴다.
+    /// 모양점 좌표는 압축하면서 버리며, 간선 길이는 각 구간 하버사인 거리의 합이다.
+    pub fn synthetic_grid_with_shape_points(
+        origin: LatLng,
+        n: usize,
+        spacing_m: f64,
+        k: usize,
+    ) -> (Self, Vec<NodeIndex>, usize, usize) {
+        let (graph, ids, _, raw_nodes, raw_edges) =
+            Self::synthetic_grid_pair(origin, n, spacing_m, k);
+        (graph, ids, raw_nodes, raw_edges)
+    }
+
+    fn synthetic_grid_pair(
+        origin: LatLng,
+        n: usize,
+        spacing_m: f64,
+        k: usize,
+    ) -> (
+        Self,
+        Vec<NodeIndex>,
+        Option<(Self, Vec<NodeIndex>)>,
+        usize,
+        usize,
+    ) {
         let mut rg = RoadGraph::new();
+        let mut raw = (k > 0).then(RoadGraph::new);
         let dlat = spacing_m / 111_195.0;
         let dlng = spacing_m / (111_195.0 * origin.lat.to_radians().cos());
         let mut ids = Vec::with_capacity(n * n);
+        let mut raw_ids = Vec::with_capacity(n * n);
         for i in 0..n {
             for j in 0..n {
-                ids.push(rg.add_node(LatLng {
+                let point = LatLng {
                     lat: origin.lat + i as f64 * dlat,
                     lng: origin.lng + j as f64 * dlng,
-                }));
+                };
+                ids.push(rg.add_node(point));
+                if let Some(raw) = &mut raw {
+                    raw_ids.push(raw.add_node(point));
+                }
             }
         }
         for i in 0..n {
@@ -177,17 +235,74 @@ impl RoadGraph {
                 let here = ids[i * n + j];
                 if j + 1 < n {
                     let speed = if i % 10 == 0 { 60.0 } else { 30.0 };
-                    rg.add_road(here, ids[i * n + j + 1], speed, false);
+                    let there = ids[i * n + j + 1];
+                    let length = if let Some(raw) = &mut raw {
+                        add_shape_road(raw, raw_ids[i * n + j], raw_ids[i * n + j + 1], speed, k)
+                    } else {
+                        shape_path_length(rg.g[here], rg.g[there], k)
+                    };
+                    rg.add_road_with_length(here, there, speed, length, false);
                 }
                 if i + 1 < n {
                     let speed = if j % 10 == 0 { 60.0 } else { 30.0 };
-                    rg.add_road(here, ids[(i + 1) * n + j], speed, false);
+                    let there = ids[(i + 1) * n + j];
+                    let length = if let Some(raw) = &mut raw {
+                        add_shape_road(raw, raw_ids[i * n + j], raw_ids[(i + 1) * n + j], speed, k)
+                    } else {
+                        shape_path_length(rg.g[here], rg.g[there], k)
+                    };
+                    rg.add_road_with_length(here, there, speed, length, false);
                 }
             }
         }
         rg.build_index();
-        (rg, ids)
+        let raw_node_count = raw.as_ref().map_or(rg.node_count(), RoadGraph::node_count);
+        let raw_edge_count = raw.as_ref().map_or(rg.edge_count(), RoadGraph::edge_count);
+        let raw = raw.map(|graph| (graph, raw_ids));
+        (rg, ids, raw, raw_node_count, raw_edge_count)
     }
+}
+
+fn add_shape_road(
+    graph: &mut RoadGraph,
+    a: NodeIndex,
+    b: NodeIndex,
+    speed_kmh: f64,
+    k: usize,
+) -> f64 {
+    let start = graph.g[a];
+    let end = graph.g[b];
+    let mut previous_node = a;
+    let mut previous = start;
+    let mut length = 0.0;
+    for i in 1..=k + 1 {
+        let fraction = i as f64 / (k + 1) as f64;
+        let point = LatLng {
+            lat: start.lat + (end.lat - start.lat) * fraction,
+            lng: start.lng + (end.lng - start.lng) * fraction,
+        };
+        let next_node = if i == k + 1 { b } else { graph.add_node(point) };
+        graph.add_road(previous_node, next_node, speed_kmh, false);
+        length += haversine(previous, point);
+        previous_node = next_node;
+        previous = point;
+    }
+    length
+}
+
+fn shape_path_length(a: LatLng, b: LatLng, k: usize) -> f64 {
+    let mut length = 0.0;
+    let mut previous = a;
+    for i in 1..=k + 1 {
+        let fraction = i as f64 / (k + 1) as f64;
+        let next = LatLng {
+            lat: a.lat + (b.lat - a.lat) * fraction,
+            lng: a.lng + (b.lng - a.lng) * fraction,
+        };
+        length += haversine(previous, next);
+        previous = next;
+    }
+    length
 }
 
 #[derive(Copy, Clone)]
@@ -226,7 +341,11 @@ mod tests {
     use super::*;
 
     fn linear_nearest(rg: &RoadGraph, p: LatLng) -> Option<NodeIndex> {
-        rg.g.node_indices()
+        rg.g.snap_nodes
+            .as_deref()
+            .map(|nodes| nodes.iter().copied().collect::<Vec<_>>())
+            .unwrap_or_else(|| rg.g.node_indices().collect())
+            .into_iter()
             .min_by(|&a, &b| haversine(rg.g[a], p).total_cmp(&haversine(rg.g[b], p)))
     }
 
@@ -263,7 +382,8 @@ mod tests {
         rg.build_index();
         assert_eq!(rg.nearest_node(p), None);
         let first = rg.add_node(p);
-        rg.add_node(p);
+        let second = rg.add_node(p);
+        rg.add_road(first, second, 30.0, false);
         rg.build_index();
         assert_eq!(rg.nearest_node(p), Some(first));
         for far in [
@@ -280,6 +400,7 @@ mod tests {
             assert_eq!(rg.nearest_node(far), linear_nearest(&rg, far));
         }
         let new = rg.add_node(LatLng { lat: 0.0, lng: 0.0 });
+        rg.add_road(first, new, 30.0, false);
         assert_eq!(rg.nearest_node(LatLng { lat: 0.0, lng: 0.0 }), Some(new));
         rg.build_index();
         assert_eq!(rg.nearest_node(LatLng { lat: 0.0, lng: 0.0 }), Some(new));
@@ -310,15 +431,17 @@ mod tests {
         let p = LatLng { lat: 0.0, lng: 0.0 };
         let first = rg.add_node(p);
         for i in 0..30 {
-            rg.add_node(LatLng {
+            let node = rg.add_node(LatLng {
                 lat: 60.0,
                 lng: i as f64,
             });
+            rg.add_road(first, node, 30.0, false);
         }
         let moved = rg.add_node(LatLng {
             lat: 80.0,
             lng: 180.0,
         });
+        rg.add_road(first, moved, 30.0, false);
         rg.build_index();
         rg.g[first] = LatLng {
             lat: 10.0,
@@ -346,6 +469,11 @@ mod tests {
                 lng: random() * 360.0 - 180.0,
             });
         }
+        let nodes: Vec<_> = rg.g.node_indices().collect();
+        for pair in nodes.windows(2) {
+            rg.add_road(pair[0], pair[1], 30.0, false);
+        }
+        rg.add_road(*nodes.last().unwrap(), nodes[0], 30.0, false);
         rg.build_index();
         for _ in 0..300 {
             let p = LatLng {
@@ -400,5 +528,54 @@ mod tests {
         });
         rg.add_road(b, a, 30.0, true); // b → a 일방통행만
         assert!(rg.travel_times(a, &[b])[0].is_infinite());
+    }
+
+    #[test]
+    fn snapping_only_returns_nodes_in_the_largest_strong_component() {
+        let mut rg = RoadGraph::new();
+        let a = rg.add_node(LatLng {
+            lat: 37.5,
+            lng: 127.0,
+        });
+        let b = rg.add_node(LatLng {
+            lat: 37.501,
+            lng: 127.0,
+        });
+        let isolated = rg.add_node(LatLng {
+            lat: 37.502,
+            lng: 127.0,
+        });
+        rg.add_road(a, b, 30.0, false);
+        rg.add_road(isolated, a, 30.0, true);
+        rg.build_index();
+        let nearest = rg.nearest_node(rg.g[isolated]).unwrap();
+        assert!(nearest == a || nearest == b);
+    }
+
+    #[test]
+    fn shape_point_grid_preserves_random_route_times() {
+        let origin = LatLng {
+            lat: 37.45,
+            lng: 126.95,
+        };
+        let (compressed, compressed_ids, raw, raw_nodes, raw_edges) =
+            RoadGraph::synthetic_grid_pair(origin, 30, 100.0, 8);
+        let (raw, raw_ids) = raw.unwrap();
+        assert_eq!(raw_nodes, 30 * 30 + 2 * 30 * 29 * 8);
+        assert_eq!(raw_edges, 4 * 30 * 29 * 9);
+        let mut seed = 0xD1B5_4A32_D192_ED03_u64;
+        let mut random = || {
+            seed ^= seed >> 12;
+            seed ^= seed << 25;
+            seed ^= seed >> 27;
+            seed.wrapping_mul(0x2545_F491_4F6C_DD1D)
+        };
+        for _ in 0..500 {
+            let from = (random() as usize) % compressed_ids.len();
+            let to = (random() as usize) % compressed_ids.len();
+            let before = raw.travel_times(raw_ids[from], &[raw_ids[to]])[0];
+            let after = compressed.travel_times(compressed_ids[from], &[compressed_ids[to]])[0];
+            assert!((before - after).abs() <= before.abs().max(1.0) * 1e-9);
+        }
     }
 }
