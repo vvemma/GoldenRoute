@@ -1,0 +1,101 @@
+# Compose 스택에서 소비·아웃박스 경로를 검증하고, 부하 생성기가 있으면 유실과 지연도 확인한다.
+name: e2e
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: state/go.mod
+          cache-dependency-path: state/go.sum
+      - uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            engine/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('engine/Cargo.lock') }}
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Docker 빌드 캐시 준비
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./state
+          load: true
+          tags: goldenroute-e2e-state:latest
+          cache-from: type=gha,scope=e2e-state
+          cache-to: type=gha,scope=e2e-state,mode=max
+      - name: Compose 스택 시작
+        run: |
+          docker compose --profile app up -d --build --wait
+          for attempt in {1..30}; do
+            if curl --fail --silent --show-error --max-time 2 http://localhost:8080/healthz; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "stated healthz 준비 시간 초과" >&2
+          exit 1
+      - name: telemsim 종단 간 검증
+        run: |
+          for attempt in {1..3}; do
+            echo "telemsim 실행 ${attempt}/3"
+            if docker compose --profile app --profile sim run --rm telemsim; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "telemsim 실패, 10초 후 재시도"
+              sleep 10
+            fi
+          done
+          exit 1
+      - name: 부하 스모크
+        run: |
+          if [ ! -f state/cmd/loadgen/main.go ]; then
+            echo "loadgen이 없어 부하 스모크를 건너뜁니다."
+            exit 0
+          fi
+          cd state
+          AMBULANCES=200 DURATION=15s go run ./cmd/loadgen -json > "$RUNNER_TEMP/loadgen.json"
+          cat "$RUNNER_TEMP/loadgen.json"
+          python3 -c '
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as f:
+              r = json.load(f)
+          print("## 부하 스모크 지연 (ms)")
+          print("| 구간 | 건수 | p50 | p95 | p99 | max |")
+          print("| --- | ---: | ---: | ---: | ---: | ---: |")
+          for name in ("assign", "deviation"):
+              d = r[name]
+              print("| {} | {} | {:.3f} | {:.3f} | {:.3f} | {:.3f} |".format(
+                  name, d["count"], d["p50_ms"], d["p95_ms"], d["p99_ms"], d["max_ms"]))
+          print("\n유실: assign {assign_missing}/{assign_expected}, deviation {deviation_missing}/{deviation_expected}; fetch 오류: {fetch_errors}".format(**r))
+          if (r["assign_expected"] != 200 or r["deviation_expected"] <= 0
+                  or r["assign_missing"] != 0 or r["deviation_missing"] != 0
+                  or r["fetch_errors"] != 0):
+              sys.exit(1)
+          ' "$RUNNER_TEMP/loadgen.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 실패 로그 수집
+        if: failure()
+        run: docker compose --profile app --profile sim logs --no-color > "$RUNNER_TEMP/compose-logs.txt" 2>&1 || true
+      - name: 실패 로그 업로드
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: compose-logs
+          path: ${{ runner.temp }}/compose-logs.txt
+          if-no-files-found: error
+      - name: Compose 정리
+        if: always()
+        run: docker compose --profile app --profile sim down -v
