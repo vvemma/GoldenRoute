@@ -4,9 +4,12 @@
 
 저장소 루트에서 Linux는 `./scripts/osm/fetch-seoul.sh`, Windows PowerShell은
 `.\scripts\osm\fetch-seoul.ps1`을 실행한다. 두 스크립트는 Geofabrik 대한민국 추출본과
-MD5를 내려받아 검증한 다음 Docker의 osmium으로 bbox
+MD5를 내려받아 검증한 다음 공식 `debian:bookworm-slim` 이미지를 이용해 데비안 패키지
+`osmium-tool`을 설치하고 bbox
 `126.76,37.41,127.19,37.72`를 잘라 `data/osm/seoul.osm.pbf`를 만든다.
-Docker가 필요하며 osmium을 호스트에 설치할 필요는 없다.
+Docker가 필요하며 osmium을 호스트에 설치할 필요는 없다. 서드파티 osmium 이미지를 받거나
+다이제스트를 직접 관리하지 않으므로, 공급망 위험을 줄이고 공식 데비안 패키지의
+보안 업데이트를 사용한다.
 
 서울 추출본이 이미 있으면 다운로드와 추출을 건너뛴다. 서울 추출본이 없으면 기존
 `data/osm/south-korea-latest.osm.pbf`를 재사용하되 현재 Geofabrik MD5로 다시 검증한다.

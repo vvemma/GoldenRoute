@@ -35,8 +35,10 @@ if [[ "${expected,,}" != "${actual,,}" ]]; then
     exit 1
 fi
 
-docker run --rm --user "$(id -u):$(id -g)" -v "$data:/data" \
-    iboates/osmium:latest extract -b 126.76,37.41,127.19,37.72 \
-    /data/south-korea-latest.osm.pbf -o "/data/$(basename -- "$output")"
+docker run --rm -v "$data:/data" debian:bookworm-slim \
+    sh -lc 'apt-get update >/dev/null &&
+            apt-get install -y --no-install-recommends osmium-tool >/dev/null &&
+            osmium extract -b 126.76,37.41,127.19,37.72 /data/south-korea-latest.osm.pbf -o "$1"' \
+    sh "/data/$(basename -- "$output")"
 mv -- "$output" "$seoul"
 echo "서울 추출본을 생성했습니다: $seoul"

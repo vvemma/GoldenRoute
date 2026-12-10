@@ -36,9 +36,11 @@ try {
         throw "대한민국 추출본의 체크섬이 일치하지 않습니다. 파일을 삭제한 후 다시 실행하세요: $country"
     }
 
-    & docker run --rm -v "${data}:/data" iboates/osmium:latest extract `
-        -b '126.76,37.41,127.19,37.72' /data/south-korea-latest.osm.pbf `
-        -o "/data/$outputName"
+    & docker run --rm -v "${data}:/data" debian:bookworm-slim sh -lc "
+        apt-get update >/dev/null &&
+        apt-get install -y --no-install-recommends osmium-tool >/dev/null &&
+        osmium extract -b '126.76,37.41,127.19,37.72' /data/south-korea-latest.osm.pbf -o '/data/$outputName'
+    "
     if ($LASTEXITCODE -ne 0) {
         throw "osmium 추출 실패 (종료 코드 $LASTEXITCODE)"
     }
