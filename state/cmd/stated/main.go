@@ -56,7 +56,15 @@ func main() {
 			log.Error("kafka producer", "err", err)
 			os.Exit(1)
 		}
-		defer prod.Close()
+		defer func() {
+			// 비동기 발행이라 종료 전에 남은 bed.events 를 내보낸다
+			fctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			if err := prod.Flush(fctx); err != nil {
+				log.Error("flush bed.events on shutdown", "err", err)
+			}
+			prod.Close()
+		}()
 		sink = stream.KafkaSink{Client: prod, Log: log}
 
 		cons, err := stream.NewConsumerClient(brokers, env("KAFKA_GROUP", "stated"))

@@ -82,4 +82,5 @@ http://localhost:5173 을 연다. 백엔드 없이 화면만 볼 때는 http://l
 - [x] 대시보드 실데이터 연결: stated SSE 게이트웨이(`/stream`) + 병원 현황 API, 실시간 부하 생성기 `fleetsim`
 - [ ] `bed.events` 아웃박스(Redis Stream)
 - [ ] 엔진 HTTP/gRPC 서비스화, CH/CCH
-- [ ] 시나리오 생성기, A/B 비교 시뮬레이터
+- [x] 시나리오 생성기, A/B 비교 시뮬레이터 `cmd/absim` — 실제 Lua 상태 머신으로 Baseline 과 비교, 결과는 [`docs/ab-simulation.md`](docs/ab-simulation.md)
+- [x] 상태 지연·선점 위반 민감도 실험 — 보고 30분 지연·위반 30% 에서도 재이송률 40% → 14%
