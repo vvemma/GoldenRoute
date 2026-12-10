@@ -1,38 +1,16 @@
-// 브라우저 내 목업 시뮬레이터.
-// 9~10주차에 Redpanda → WebSocket 게이트웨이가 생기면 이 모듈을 실제 이벤트 구독으로 바꾼다.
+// 브라우저 내 목업 시뮬레이터(?mode=mock). 백엔드 없이 화면만 볼 때 쓴다.
 // 상태 이름과 전이 규칙은 state/internal/bed 의 Lua 스크립트와 같다.
+import { availableBeds as available, type AmbulanceView, type Feed, type HospitalView as Hospital, type LogEntry } from './feed';
 
-export type ResvState = 'SOFT_LOCKED' | 'HARD_LOCKED' | 'OCCUPIED';
-
-export interface Hospital {
-  id: string;
-  name: string;
-  position: [number, number]; // [lng, lat]
-  capacity: number;
-  soft: number;
-  hard: number;
-  occupied: number;
-}
-
-export interface Ambulance {
-  id: string;
-  position: [number, number];
+interface Ambulance extends AmbulanceView {
   origin: [number, number];
-  hospitalId: string;
-  state: ResvState;
-  ktas: number;
   progress: number; // 0~1
   speedMps: number;
   dischargeAt?: number;
 }
 
-export interface LogEntry {
-  t: number;
-  text: string;
-}
-
 // 주요 권역·지역 응급의료센터(좌표는 데모용 근사치)
-const HOSPITALS: Omit<Hospital, 'soft' | 'hard' | 'occupied'>[] = [
+const HOSPITALS: Omit<Hospital, 'soft' | 'hard' | 'occupied' | 'queued'>[] = [
   { id: 'snuh', name: '서울대병원', position: [126.999, 37.5796], capacity: 6 },
   { id: 'sev', name: '세브란스', position: [126.9408, 37.5622], capacity: 6 },
   { id: 'amc', name: '서울아산', position: [127.108, 37.5267], capacity: 8 },
@@ -56,10 +34,8 @@ export function distanceM(a: [number, number], b: [number, number]): number {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-const available = (h: Hospital) => h.capacity - h.soft - h.hard - h.occupied;
-
-export class Simulator {
-  hospitals: Hospital[] = HOSPITALS.map((h) => ({ ...h, soft: 0, hard: 0, occupied: 0 }));
+export class Simulator implements Feed {
+  hospitals: Hospital[] = HOSPITALS.map((h) => ({ ...h, soft: 0, hard: 0, occupied: 0, queued: 0 }));
   ambulances: Ambulance[] = [];
   log: LogEntry[] = [];
   clock = 0; // 시뮬레이션 초
@@ -67,6 +43,17 @@ export class Simulator {
   private seq = 0;
 
   constructor(public speedup = 30) {}
+
+  status() {
+    const m = Math.floor(this.clock / 60);
+    return `목업 시뮬레이션 · +${Math.floor(m / 60)}시간 ${m % 60}분 (×${this.speedup})`;
+  }
+
+  formatTime(t: number) {
+    return `${Math.floor(t / 60)}m`;
+  }
+
+  close() {}
 
   private hosp(id: string) {
     return this.hospitals.find((h) => h.id === id)!;
@@ -150,5 +137,3 @@ export class Simulator {
     this.ambulances = this.ambulances.filter((a) => a.dischargeAt !== -1);
   }
 }
-
-export { available };

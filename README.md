@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | [`engine/`](engine) | Rust | 도로망 그래프, 다중 목적 비용 함수, 병원 순위·Baseline, 레이턴시 벤치마크 |
 | [`state/`](state) | Go + Redis Lua | 병상 선점 상태 머신(`AVAILABLE → SOFT_LOCKED → HARD_LOCKED → OCCUPIED`), 노쇼 판단 정책, HTTP API |
-| [`dashboard/`](dashboard) | TypeScript, React, Deck.gl | 관제 지도(현재는 브라우저 목업 시뮬레이션) |
+| [`dashboard/`](dashboard) | TypeScript, React, Deck.gl | 관제 지도. stated 의 `/hospitals`·`/stream`(SSE) 실데이터, `?mode=mock` 이면 브라우저 목업 |
 | [`infra/`](infra) | SQL | PostGIS 이력 스키마 |
 | [`docs/`](docs/architecture.md) | | 설계 노트: 상태 머신, Redis 키 설계, 이벤트 토픽, 기획서 보완점 |
 
@@ -42,18 +42,26 @@ Redpanda 를 거치는 종단 간 시나리오(배차 → 경로 이탈 해제·
 docker compose --profile app --profile sim run --rm telemsim
 ```
 
-대시보드:
+관제 화면 실데이터 보기(인프라 + stated + 실시간 부하 생성기 fleetsim → 대시보드):
+
+```powershell
+docker compose --profile app --profile fleet up -d --build
+```
 
 ```powershell
 cd dashboard; npm install; npm run dev
 ```
+
+http://localhost:5173 을 연다. 백엔드 없이 화면만 볼 때는 http://localhost:5173/?mode=mock
 
 ## 상태 서비스 API
 
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
 | `PUT` | `/hospitals/{h}/capacity` | `{"capacity": 6}` 총 병상 수 |
+| `GET` | `/hospitals` | 모든 병원 현황(이름·좌표·선점·확정·입원·대기열·가용) |
 | `GET` | `/hospitals/{h}` | 가용 병상 수 |
+| `GET` | `/stream` | SSE. `bed.events`·`dispatch.events`·`telemetry.gps` 를 이벤트 이름 그대로 중계 (`KAFKA_BROKERS` 설정 시) |
 | `POST` | `/hospitals/{h}/reservations` | `{"reservationId","ambulanceId","ktas","etaSeconds","enqueue"}` 임시 선점 |
 | `POST` | `/hospitals/{h}/reservations/{id}/eta` | `{"etaSeconds"}` ETA 갱신(TTL 연장) |
 | `POST` | `/hospitals/{h}/reservations/{id}/confirm` | 지오펜스 진입 → `HARD_LOCKED` |
@@ -71,6 +79,7 @@ cd dashboard; npm install; npm run dev
 - [x] OSM PBF 로더 (실제 데이터로는 아직 미검증)
 - [ ] 공공데이터포털 응급의료기관 API 연동, H3 인덱싱 (1~2주차)
 - [x] Redpanda 연동: `hospital.events`·`dispatch.events`·`telemetry.gps` 소비 → 노쇼 워커, `bed.events` 발행, `telemsim` 종단 간 검증
-- [ ] `bed.events` 아웃박스(Redis Stream), 대시보드 WebSocket 게이트웨이
+- [x] 대시보드 실데이터 연결: stated SSE 게이트웨이(`/stream`) + 병원 현황 API, 실시간 부하 생성기 `fleetsim`
+- [ ] `bed.events` 아웃박스(Redis Stream)
 - [ ] 엔진 HTTP/gRPC 서비스화, CH/CCH
-- [ ] 시나리오 생성기, A/B 비교 시뮬레이터, 대시보드 실데이터 연결
+- [ ] 시나리오 생성기, A/B 비교 시뮬레이터

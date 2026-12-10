@@ -1,12 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DeckGL, LineLayer, ScatterplotLayer, TextLayer } from 'deck.gl';
 import { Map as BaseMap } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Ambulance, Hospital, Simulator, available } from './sim';
+import { availableBeds, type AmbState, type AmbulanceView, type Feed, type HospitalView } from './feed';
+import { LiveFeed } from './live';
+import { Simulator } from './sim';
 
+type RGB = [number, number, number];
 type RGBA = [number, number, number, number];
 
-const STATE_COLOR: Record<Ambulance['state'], [number, number, number]> = {
+const STATE_COLOR: Record<AmbState, RGB> = {
+  DISPATCHED: [154, 160, 166],
+  QUEUED: [168, 112, 255],
   SOFT_LOCKED: [245, 166, 35],
   HARD_LOCKED: [220, 53, 69],
   OCCUPIED: [120, 120, 120],
@@ -15,45 +20,57 @@ const STATE_COLOR: Record<Ambulance['state'], [number, number, number]> = {
 const INITIAL_VIEW = { longitude: 126.99, latitude: 37.54, zoom: 11.2, pitch: 0, bearing: 0 };
 const BASEMAP = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
 
-function bedColor(h: Hospital): [number, number, number] {
-  const free = available(h) / h.capacity;
+// 기본은 실데이터. 백엔드 없이 화면만 볼 때는 ?mode=mock
+const MODE = new URLSearchParams(window.location.search).get('mode') === 'mock' ? 'mock' : 'live';
+
+function bedColor(h: HospitalView): RGB {
+  const free = availableBeds(h) / Math.max(h.capacity, 1);
   if (free <= 0) return [220, 53, 69];
   if (free < 0.34) return [245, 166, 35];
   return [40, 167, 69];
 }
 
 export default function App() {
-  const sim = useMemo(() => new Simulator(30), []);
+  const [feed, setFeed] = useState<Feed | null>(null);
   const [, setFrame] = useState(0);
   const last = useRef(performance.now());
 
   useEffect(() => {
+    const f: Feed = MODE === 'mock' ? new Simulator(30) : new LiveFeed('/api');
+    setFeed(f);
     let raf = 0;
     const loop = (now: number) => {
-      sim.step(Math.min((now - last.current) / 1000, 0.1));
+      f.step(Math.min((now - last.current) / 1000, 0.1));
       last.current = now;
-      setFrame((f) => f + 1);
+      setFrame((n) => n + 1);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [sim]);
+    return () => {
+      cancelAnimationFrame(raf);
+      f.close();
+    };
+  }, []);
 
-  const hospitals = sim.hospitals;
-  const moving = sim.ambulances.filter((a) => a.state !== 'OCCUPIED');
+  if (!feed) return null;
+
+  const hospitals = feed.hospitals;
   const byId = Object.fromEntries(hospitals.map((h) => [h.id, h]));
+  const moving = feed.ambulances.filter((a) => a.state !== 'OCCUPIED' && a.position[0] !== 0);
+  const routed = moving.filter((a) => byId[a.hospitalId]);
+  const tick = performance.now();
 
   const layers = [
-    new LineLayer<Ambulance>({
+    new LineLayer<AmbulanceView>({
       id: 'routes',
-      data: moving,
+      data: routed,
       getSourcePosition: (a) => a.position,
       getTargetPosition: (a) => byId[a.hospitalId].position,
       getColor: (a) => [...STATE_COLOR[a.state], 110] as RGBA,
       getWidth: 2,
-      updateTriggers: { getSourcePosition: sim.clock, getColor: sim.clock },
+      updateTriggers: { getSourcePosition: tick, getTargetPosition: tick, getColor: tick },
     }),
-    new ScatterplotLayer<Hospital>({
+    new ScatterplotLayer<HospitalView>({
       id: 'hospitals',
       data: hospitals,
       getPosition: (h) => h.position,
@@ -62,33 +79,36 @@ export default function App() {
       stroked: true,
       getLineColor: [255, 255, 255],
       lineWidthMinPixels: 1,
-      updateTriggers: { getFillColor: sim.clock },
+      updateTriggers: { getFillColor: tick, getRadius: tick },
     }),
-    new TextLayer<Hospital>({
+    new TextLayer<HospitalView>({
       id: 'hospital-labels',
       data: hospitals,
       getPosition: (h) => h.position,
-      getText: (h) => `${h.name} ${available(h)}/${h.capacity}`,
+      getText: (h) => `${h.name} ${availableBeds(h)}/${h.capacity}${h.queued ? ` 대기 ${h.queued}` : ''}`,
       getSize: 13,
       getColor: [255, 255, 255],
       getPixelOffset: [0, -22],
       characterSet: 'auto',
       fontFamily: 'Pretendard, "Noto Sans KR", sans-serif',
-      updateTriggers: { getText: sim.clock },
+      updateTriggers: { getText: tick },
     }),
-    new ScatterplotLayer<Ambulance>({
+    new ScatterplotLayer<AmbulanceView>({
       id: 'ambulances',
       data: moving,
       getPosition: (a) => a.position,
       getRadius: 120,
       radiusMinPixels: 4,
       getFillColor: (a) => STATE_COLOR[a.state],
-      updateTriggers: { getPosition: sim.clock, getFillColor: sim.clock },
+      updateTriggers: { getPosition: tick, getFillColor: tick },
     }),
   ];
 
-  const count = (s: Ambulance['state']) => sim.ambulances.filter((a) => a.state === s).length;
-  const minutes = Math.floor(sim.clock / 60);
+  const count = (s: AmbState) => feed.ambulances.filter((a) => a.state === s).length;
+  const beds = hospitals.reduce(
+    (acc, h) => ({ soft: acc.soft + h.soft, hard: acc.hard + h.hard, occupied: acc.occupied + h.occupied, queued: acc.queued + h.queued }),
+    { soft: 0, hard: 0, occupied: 0, queued: 0 },
+  );
 
   return (
     <div className="shell">
@@ -96,27 +116,29 @@ export default function App() {
         <DeckGL initialViewState={INITIAL_VIEW} controller layers={layers}>
           <BaseMap mapStyle={BASEMAP} />
         </DeckGL>
+        <Legend />
       </div>
       <aside className="panel">
         <h1>GoldenRoute 관제</h1>
-        <p className="muted">
-          목업 시뮬레이션 · 시뮬레이션 시각 +{Math.floor(minutes / 60)}시간 {minutes % 60}분 (×{sim.speedup})
-        </p>
+        <p className="muted">{feed.status()}</p>
+        <h2>병상 (전체 병원 합계)</h2>
         <div className="tiles">
-          <Tile label="임시 선점" value={count('SOFT_LOCKED')} color={STATE_COLOR.SOFT_LOCKED} />
-          <Tile label="이송 확정" value={count('HARD_LOCKED')} color={STATE_COLOR.HARD_LOCKED} />
-          <Tile label="입원 중" value={count('OCCUPIED')} color={STATE_COLOR.OCCUPIED} />
+          <Tile label="임시 선점" value={MODE === 'live' ? beds.soft : count('SOFT_LOCKED')} color={STATE_COLOR.SOFT_LOCKED} />
+          <Tile label="이송 확정" value={MODE === 'live' ? beds.hard : count('HARD_LOCKED')} color={STATE_COLOR.HARD_LOCKED} />
+          <Tile label="입원 중" value={MODE === 'live' ? beds.occupied : count('OCCUPIED')} color={STATE_COLOR.OCCUPIED} />
         </div>
+        <h2>{MODE === 'live' ? '이 화면을 연 뒤' : '누적'}</h2>
         <div className="tiles">
-          <Tile label="배차" value={sim.stats.dispatched} />
-          <Tile label="노쇼 해제" value={sim.stats.released} />
-          <Tile label="병상 없음" value={sim.stats.noBed} />
+          <Tile label="배차" value={feed.stats.dispatched} />
+          <Tile label="노쇼 해제" value={feed.stats.released} />
+          <Tile label={MODE === 'live' ? '재이송' : '병상 없음'} value={feed.stats.noBed} />
         </div>
+        {MODE === 'live' && beds.queued > 0 && <p className="muted">병상 대기열 {beds.queued}대</p>}
         <h2>상태 전이</h2>
         <ol className="log">
-          {sim.log.map((l, i) => (
+          {feed.log.map((l, i) => (
             <li key={i}>
-              <span className="muted">{Math.floor(l.t / 60)}m</span> {l.text}
+              <span className="muted">{feed.formatTime(l.t)}</span> {l.text}
             </li>
           ))}
         </ol>
@@ -125,7 +147,26 @@ export default function App() {
   );
 }
 
-function Tile({ label, value, color }: { label: string; value: number; color?: [number, number, number] }) {
+function Legend() {
+  const items: [AmbState, string][] = [
+    ['DISPATCHED', '배차 직후'],
+    ['QUEUED', '병상 대기'],
+    ['SOFT_LOCKED', '임시 선점'],
+    ['HARD_LOCKED', '이송 확정'],
+  ];
+  return (
+    <div className="legend">
+      {items.map(([s, label]) => (
+        <span key={s}>
+          <i style={{ background: `rgb(${STATE_COLOR[s].join(',')})` }} />
+          {label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Tile({ label, value, color }: { label: string; value: number; color?: RGB }) {
   return (
     <div className="tile">
       {color && <span className="dot" style={{ background: `rgb(${color.join(',')})` }} />}

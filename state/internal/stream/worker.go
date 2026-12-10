@@ -47,6 +47,11 @@ func (w *Worker) Handle(ctx context.Context, topic string, value []byte) error {
 		if err := json.Unmarshal(value, &e); err != nil {
 			return poison(err)
 		}
+		if e.Name != "" {
+			if err := w.Store.SetInfo(ctx, e.HospitalID, e.Name, e.Lat, e.Lng); err != nil {
+				return err
+			}
+		}
 		return w.Store.SetCapacity(ctx, e.HospitalID, e.Capacity)
 	case TopicDispatch:
 		var e Dispatch
@@ -103,6 +108,19 @@ func (w *Worker) HandleDispatch(ctx context.Context, e Dispatch) error {
 		}
 		w.Sink.Publish(ctx, res.Transitions)
 		return w.Redis.Del(ctx, trackKey(e.AmbulanceID)).Err()
+	case "handover", "discharge":
+		var res bed.Result
+		var err error
+		if e.Type == "handover" {
+			res, err = w.Store.Handover(ctx, e.HospitalID, e.ReservationID)
+		} else {
+			res, err = w.Store.Discharge(ctx, e.HospitalID, e.ReservationID)
+		}
+		if err != nil {
+			return err
+		}
+		w.Sink.Publish(ctx, res.Transitions)
+		return nil
 	}
 	return poison(fmt.Errorf("unknown dispatch type %q", e.Type))
 }

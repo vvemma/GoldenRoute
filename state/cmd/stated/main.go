@@ -21,6 +21,7 @@ import (
 
 	"github.com/goldenroute/state/internal/api"
 	"github.com/goldenroute/state/internal/bed"
+	"github.com/goldenroute/state/internal/gateway"
 	"github.com/goldenroute/state/internal/noshow"
 	"github.com/goldenroute/state/internal/stream"
 	"github.com/redis/go-redis/v9"
@@ -45,6 +46,7 @@ func main() {
 		os.Exit(1)
 	}
 	var sink api.Sink = api.LogSink{Log: log}
+	mux := http.NewServeMux()
 
 	if b := os.Getenv("KAFKA_BROKERS"); b != "" {
 		brokers := strings.Split(b, ",")
@@ -64,13 +66,20 @@ func main() {
 		defer cons.Close()
 		w := &stream.Worker{Store: store, Redis: rdb, Policy: noshow.DefaultPolicy(), Sink: sink, Log: log}
 		go stream.Consume(ctx, cons, w, log)
+		hub := gateway.NewHub(log)
+		if err := hub.Run(ctx, brokers, stream.TopicBed, stream.TopicDispatch, stream.TopicTelemetry); err != nil {
+			log.Error("gateway", "err", err)
+			os.Exit(1)
+		}
+		mux.Handle("GET /stream", hub)
 		log.Info("redpanda connected", "brokers", brokers)
 	}
 
 	sweep, _ := strconv.Atoi(env("SWEEP_MS", "500"))
 	go sweeper(ctx, store, sink, time.Duration(sweep)*time.Millisecond, log)
 
-	srv := &http.Server{Addr: env("HTTP_ADDR", ":8080"), Handler: (&api.Server{Store: store, Sink: sink}).Routes()}
+	mux.Handle("/", (&api.Server{Store: store, Sink: sink}).Routes())
+	srv := &http.Server{Addr: env("HTTP_ADDR", ":8080"), Handler: mux}
 	go func() {
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)

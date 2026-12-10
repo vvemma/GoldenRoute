@@ -34,6 +34,7 @@ type Server struct {
 func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
+	mux.HandleFunc("GET /hospitals", s.hospitals)
 	mux.HandleFunc("PUT /hospitals/{h}/capacity", s.setCapacity)
 	mux.HandleFunc("GET /hospitals/{h}", s.hospital)
 	mux.HandleFunc("POST /hospitals/{h}/reservations", s.reserve)
@@ -55,6 +56,15 @@ func (s *Server) setCapacity(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (s *Server) hospitals(w http.ResponseWriter, r *http.Request) {
+	snaps, err := s.Store.Snapshots(r.Context())
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, snaps)
 }
 
 func (s *Server) hospital(w http.ResponseWriter, r *http.Request) {

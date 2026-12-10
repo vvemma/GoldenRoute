@@ -163,7 +163,7 @@ func TestRefreshExtendsTTL(t *testing.T) {
 	must(s.Reserve(ctx, req("r1", 2, 5*time.Minute)))
 	c.advance(4 * time.Minute)
 	must(s.RefreshETA(ctx, "H1", "r1", 8*time.Minute)) // 정체로 ETA 증가
-	c.advance(7 * time.Minute)                            // 원래 TTL(10분)은 지났다
+	c.advance(7 * time.Minute)                         // 원래 TTL(10분)은 지났다
 	if r := must(s.Confirm(ctx, "H1", "r1")); r.State != HardLocked {
 		t.Fatalf("confirm after refresh = %s, want HARD_LOCKED", r.State)
 	}

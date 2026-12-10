@@ -107,6 +107,24 @@ func TestDeviationReleasesAndPromotes(t *testing.T) {
 	// A2 가 병원 1km 안으로 → 확정
 	send(t, w, TopicTelemetry, gps("A2", 37.5750, 126.9990, 60, 10*time.Minute))
 	expect(t, sink.take(), "r2:HARD_LOCKED(geofence)")
+
+	send(t, w, TopicDispatch, Dispatch{Type: "handover", ReservationID: "r2", AmbulanceID: "A2", HospitalID: "SNUH"})
+	send(t, w, TopicDispatch, Dispatch{Type: "discharge", ReservationID: "r2", AmbulanceID: "A2", HospitalID: "SNUH"})
+	expect(t, sink.take(), "r2:OCCUPIED(handover)", "r2:COMPLETED(discharge)")
+}
+
+func TestHospitalInfoSnapshot(t *testing.T) {
+	w, _ := setup(t)
+	send(t, w, TopicHospital, HospitalStatus{HospitalID: "SNUH", Capacity: 3, Name: "서울대병원", Lat: snuh[0], Lng: snuh[1]})
+	send(t, w, TopicDispatch, assign("A1", "r1", 3))
+	snaps, err := w.Store.Snapshots(context.Background())
+	if err != nil || len(snaps) != 1 {
+		t.Fatalf("snapshots = %v, %v", snaps, err)
+	}
+	s := snaps[0]
+	if s.Name != "서울대병원" || s.Lat != snuh[0] || s.Capacity != 3 || s.Soft != 1 || s.Available != 2 {
+		t.Fatalf("snapshot = %+v", s)
+	}
 }
 
 func TestETADelayReleases(t *testing.T) {

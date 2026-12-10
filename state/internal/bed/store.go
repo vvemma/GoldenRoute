@@ -5,6 +5,7 @@ import (
 	"context"
 	"embed"
 	"fmt"
+	"sort"
 	"strconv"
 	"time"
 
@@ -90,8 +91,65 @@ func (s *Store) SetCapacity(ctx context.Context, hospitalID string, capacity int
 	return err
 }
 
+// SetInfo 는 관제 화면에 쓸 병원 이름·좌표를 저장한다.
+func (s *Store) SetInfo(ctx context.Context, hospitalID, name string, lat, lng float64) error {
+	pipe := s.rdb.TxPipeline()
+	pipe.HSet(ctx, prefix(hospitalID)+":meta", "name", name, "lat", lat, "lng", lng)
+	pipe.SAdd(ctx, hospitalsKey, hospitalID)
+	_, err := pipe.Exec(ctx)
+	return err
+}
+
 func (s *Store) Hospitals(ctx context.Context) ([]string, error) {
 	return s.rdb.SMembers(ctx, hospitalsKey).Result()
+}
+
+// Snapshot 은 한 병원의 병상 현황이다.
+type Snapshot struct {
+	ID        string  `json:"id"`
+	Name      string  `json:"name"`
+	Lat       float64 `json:"lat"`
+	Lng       float64 `json:"lng"`
+	Capacity  int     `json:"capacity"`
+	Soft      int     `json:"soft"`
+	Hard      int     `json:"hard"`
+	Occupied  int     `json:"occupied"`
+	Queued    int     `json:"queued"`
+	Available int     `json:"available"`
+}
+
+// Snapshots 는 모든 병원의 현황을 한 번의 파이프라인으로 읽는다(만료 회수는 sweeper 몫).
+func (s *Store) Snapshots(ctx context.Context) ([]Snapshot, error) {
+	ids, err := s.Hospitals(ctx)
+	if err != nil {
+		return nil, err
+	}
+	pipe := s.rdb.Pipeline()
+	metas := make([]*redis.MapStringStringCmd, len(ids))
+	softs := make([]*redis.IntCmd, len(ids))
+	queues := make([]*redis.IntCmd, len(ids))
+	for i, id := range ids {
+		p := prefix(id)
+		metas[i] = pipe.HGetAll(ctx, p+":meta")
+		softs[i] = pipe.ZCard(ctx, p+":soft")
+		queues[i] = pipe.ZCard(ctx, p+":queue")
+	}
+	if _, err := pipe.Exec(ctx); err != nil {
+		return nil, err
+	}
+	out := make([]Snapshot, len(ids))
+	for i, id := range ids {
+		m := metas[i].Val()
+		atoi := func(k string) int { n, _ := strconv.Atoi(m[k]); return n }
+		atof := func(k string) float64 { f, _ := strconv.ParseFloat(m[k], 64); return f }
+		sn := Snapshot{ID: id, Name: m["name"], Lat: atof("lat"), Lng: atof("lng"),
+			Capacity: atoi("capacity"), Hard: atoi("hard"), Occupied: atoi("occupied"),
+			Soft: int(softs[i].Val()), Queued: int(queues[i].Val())}
+		sn.Available = sn.Capacity - sn.Soft - sn.Hard - sn.Occupied
+		out[i] = sn
+	}
+	sort.Slice(out, func(a, b int) bool { return out[a].ID < out[b].ID })
+	return out, nil
 }
 
 func (s *Store) nowMs() int64 { return s.Now().UnixMilli() }
