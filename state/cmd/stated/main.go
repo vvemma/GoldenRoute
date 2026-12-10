@@ -5,6 +5,7 @@
 //	SWEEP_MS    TTL 회수 주기 (기본 500ms — KPI "노쇼 해제 3초 이내"의 상한을 정한다)
 //	KAFKA_BROKERS  쉼표 구분 브로커 목록. 비우면 Redpanda 없이 HTTP 전용·로그 출력으로 돈다.
 //	KAFKA_GROUP    소비자 그룹 (기본 stated)
+//	KAFKA_INSTANCE_ID  그룹 내 고유하고 재시작 후에도 유지되는 ID (기본 호스트명)
 package main
 
 import (
@@ -71,9 +72,17 @@ func main() {
 			log.Error("kafka consumer", "err", err)
 			os.Exit(1)
 		}
-		defer cons.Close()
 		w := &stream.Worker{Store: store, Redis: rdb, Policy: noshow.DefaultPolicy(), Sink: sink, Log: log}
-		go stream.Consume(ctx, cons, w, log)
+		consumerDone := make(chan struct{})
+		go func() {
+			defer close(consumerDone)
+			stream.Consume(ctx, cons, w, log)
+		}()
+		defer func() {
+			<-consumerDone
+			// 정적 멤버는 보통 탈퇴 요청 없이 닫혀 재시작 시 기존 할당을 유지한다.
+			cons.CloseAllowingRebalance()
+		}()
 		hub := gateway.NewHub(log)
 		if err := hub.Run(ctx, brokers, stream.TopicBed, stream.TopicDispatch, stream.TopicTelemetry); err != nil {
 			log.Error("gateway", "err", err)

@@ -3,7 +3,9 @@ package stream
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
+	"os"
 	"sync"
 	"time"
 
@@ -102,9 +104,23 @@ func handleWithRetry(ctx context.Context, w *Worker, r *kgo.Record, log *slog.Lo
 
 // NewConsumerClient 는 소비자 그룹 클라이언트를 만든다.
 func NewConsumerClient(brokers []string, group string) (*kgo.Client, error) {
+	instanceID := os.Getenv("KAFKA_INSTANCE_ID")
+	if instanceID == "" {
+		var err error
+		instanceID, err = os.Hostname()
+		if err != nil {
+			return nil, fmt.Errorf("kafka instance hostname: %w", err)
+		}
+		if instanceID == "" {
+			return nil, errors.New("kafka instance hostname is empty")
+		}
+	}
 	return kgo.NewClient(
 		kgo.SeedBrokers(brokers...),
 		kgo.ConsumerGroup(group),
+		kgo.InstanceID(instanceID),
+		// 재시작에 시간을 주면서 장애 시 파티션 재할당 대기를 제한한다.
+		kgo.SessionTimeout(10*time.Second),
 		kgo.ConsumeTopics(TopicHospital, TopicDispatch, TopicTelemetry),
 		kgo.AutoCommitMarks(),
 		kgo.BlockRebalanceOnPoll(),
