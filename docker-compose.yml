@@ -43,12 +43,16 @@ services:
     image: postgis/postgis:16-3.4
     environment:
       POSTGRES_USER: golden
-      POSTGRES_PASSWORD: golden   # 로컬 개발 전용
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-golden}   # 로컬 개발 전용
       POSTGRES_DB: goldenroute
     ports:
       - "5432:5432"
     volumes:
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U golden -d goldenroute"]
+      interval: 5s
+      retries: 20
 
   stated:
     profiles: ["app"]
@@ -62,6 +66,19 @@ services:
     depends_on:
       redis: { condition: service_started }
       redpanda-init: { condition: service_completed_successfully }
+
+  projector:
+    profiles: ["app"]
+    build: ./state
+    entrypoint: ["/projector"]
+    restart: on-failure
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+      DATABASE_URL: "postgresql://golden@postgis:5432/goldenroute?sslmode=disable"
+      PGPASSWORD: ${POSTGRES_PASSWORD:-golden}
+    depends_on:
+      redpanda-init: { condition: service_completed_successfully }
+      postgis: { condition: service_healthy }
 
   # 종단 간 시나리오 검증: docker compose --profile app --profile sim run --rm telemsim
   telemsim:
