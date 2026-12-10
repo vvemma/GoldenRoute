@@ -3,8 +3,8 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 
 CREATE TABLE IF NOT EXISTS hospital (
     id            TEXT PRIMARY KEY,           -- 응급의료기관 코드(hpid)
-    name          TEXT NOT NULL,
-    location      GEOGRAPHY(POINT, 4326) NOT NULL,
+    name          TEXT,
+    location      GEOGRAPHY(POINT, 4326),
     h3_r8         TEXT,                       -- H3 resolution 8 셀
     capabilities  TEXT[] NOT NULL DEFAULT '{}' -- CT, ANGIO, ECMO ...
 );
@@ -15,13 +15,14 @@ CREATE TABLE IF NOT EXISTS bed_transition (
     id              BIGSERIAL PRIMARY KEY,
     reservation_id  TEXT NOT NULL,
     hospital_id     TEXT NOT NULL REFERENCES hospital(id),
-    ambulance_id    TEXT NOT NULL,
+    ambulance_id    TEXT,
     from_state      TEXT,
     to_state        TEXT NOT NULL,
     reason          TEXT,
     at              TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS bed_transition_resv_idx ON bed_transition (reservation_id, at);
+CREATE UNIQUE INDEX IF NOT EXISTS bed_transition_event_uidx ON bed_transition (reservation_id, to_state, at);
 
 -- 이송 건(시뮬레이션 run 단위로 A/B 비교)
 CREATE TABLE IF NOT EXISTS transport (

@@ -125,6 +125,22 @@ sequenceDiagram
 (3회, 첫 회는 예열 포함), 아웃박스 적용 후 **97~107ms**(3회). 남은 시간의 대부분은 부하 생성기가 1,000건을 한꺼번에 내보내는 시간과 Redis 단일 스레드의
 Lua 실행이다. KPI(배차 p99 ≤ 100ms)는 이 조건에서 경계선이다. 다음 수단은 dispatch 파티션 확대와 Redis 파이프라이닝이다.
 
+### PostGIS 이력 투영 (`state/cmd/projector`)
+
+`projector` 소비자 그룹은 `hospital.events` 와 `bed.events` 를 최대 500건 또는 200ms 단위로
+한 트랜잭션에 기록하고 성공한 뒤에만 오프셋을 커밋한다. `(reservation_id, to_state, at)` 유니크
+인덱스와 `ON CONFLICT DO NOTHING` 으로 재전달을 중복 저장하지 않는다. DB 오류가 나면 커밋하지 않고
+종료하며 Compose 가 재시작한다. 잘못된 형식의 레코드는 로그를 남기고 건너뛴다.
+
+토픽 간 순서가 보장되지 않으므로 병상 전이가 먼저 오면 이름·좌표가 NULL 인 병원 행을 만들고,
+병원 이벤트에 이름과 좌표가 있으면 UPSERT 로 채운다. 이름이 없는 병원 이벤트는 기존 정보를 덮지 않는다.
+전이 이벤트에 구급차 ID 가 없으므로 `ambulance_id` 는 NULL 이다. Redis 커밋과 이벤트 발행 사이의
+유실 가능성은 이 투영으로 해결되지 않는다.
+
+설정은 `KAFKA_BROKERS` 와 `DATABASE_URL` 이다. `init.sql` 은 새 PostGIS 데이터 디렉터리에서만
+자동 실행된다. 기존 DB 에 적용할 때는 `hospital.name`, `hospital.location`, `bed_transition.ambulance_id` 의
+NOT NULL 을 해제하고 중복 전이를 정리한 뒤 `bed_transition_event_uidx` 를 생성해야 한다.
+
 ## 4. 관제 화면 연결
 
 ```
