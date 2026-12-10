@@ -1,0 +1,72 @@
+# GoldenRoute 로컬 인프라
+#   docker compose up -d                 # Redpanda · Redis · PostGIS
+#   docker compose --profile app up -d   # + Go 상태 서비스(stated, Redpanda 연동)
+#   docker compose --profile app --profile sim run --rm telemsim   # 종단 간 시나리오 검증
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda start
+      - --smp 1
+      - --overprovisioned
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://localhost:19092
+      - --mode dev-container
+    ports:
+      - "19092:19092"   # Kafka API (호스트에서 접근)
+      - "9644:9644"     # Admin API
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true' || exit 1"]
+      interval: 5s
+      retries: 20
+
+  redpanda-init:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.7
+    depends_on:
+      redpanda: { condition: service_healthy }
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >
+        rpk -X brokers=redpanda:9092 topic create
+        telemetry.gps -p 12 &&
+        rpk -X brokers=redpanda:9092 topic create
+        hospital.events dispatch.events bed.events -p 6 || true
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+
+  postgis:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: golden
+      POSTGRES_PASSWORD: golden   # 로컬 개발 전용
+      POSTGRES_DB: goldenroute
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+  stated:
+    profiles: ["app"]
+    build: ./state
+    environment:
+      REDIS_ADDR: redis:6379
+      HTTP_ADDR: ":8080"
+      KAFKA_BROKERS: redpanda:9092
+    ports:
+      - "8080:8080"
+    depends_on:
+      redis: { condition: service_started }
+      redpanda-init: { condition: service_completed_successfully }
+
+  # 종단 간 시나리오 검증: docker compose --profile app --profile sim run --rm telemsim
+  telemsim:
+    profiles: ["sim"]
+    build: ./state
+    entrypoint: ["/telemsim"]
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+    depends_on: [stated]

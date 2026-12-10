@@ -1,0 +1,77 @@
+//! 배차 연산 레이턴시 벤치마크
+//!
+//!   cargo run --release                      # 합성 격자(서울 도심 크기)
+//!   cargo run --release -- seoul.osm.pbf     # 실제 OSM 도로망
+//!
+//! KPI 4 "배차 연산 레이턴시 p99 < 100ms" 를 측정하는 출발점이다.
+
+use goldenroute_engine::cost::{Capability, Hospital, Patient, Symptom, Weights};
+use goldenroute_engine::dispatch::rank;
+use goldenroute_engine::graph::{LatLng, RoadGraph};
+use goldenroute_engine::osm;
+use std::time::Instant;
+
+/// 재현 가능한 의사난수(xorshift64*). 외부 크레이트 없이 시나리오를 고정한다.
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 ^= self.0 >> 12;
+        self.0 ^= self.0 << 25;
+        self.0 ^= self.0 >> 27;
+        self.0.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    }
+    fn below(&mut self, n: usize) -> usize {
+        (self.next() % n as u64) as usize
+    }
+}
+
+fn main() {
+    let t0 = Instant::now();
+    let rg = match std::env::args().nth(1) {
+        Some(path) => osm::load(&path).expect("OSM PBF 읽기 실패"),
+        // 강남·서초 일대 크기: 150×150 교차점, 간격 100m ≈ 15km × 15km
+        None => RoadGraph::synthetic_grid(LatLng { lat: 37.45, lng: 126.95 }, 150, 100.0).0,
+    };
+    println!("graph: {} nodes, {} edges, loaded in {:?}", rg.node_count(), rg.edge_count(), t0.elapsed());
+
+    let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
+    let nodes: Vec<_> = rg.g.node_indices().collect();
+    use Capability::*;
+    let all = [Ct, Mri, Angiography, Ecmo, Ventilator, TraumaSurgeon, Neurosurgeon, Cardiologist];
+    let hospitals: Vec<Hospital> = (0..40)
+        .map(|i| Hospital {
+            id: format!("H{i:02}"),
+            node: nodes[rng.below(nodes.len())],
+            available_beds: rng.below(6) as u32,
+            waiting: rng.below(25) as u32,
+            mean_service_s: 600.0,
+            servers: 1 + rng.below(4) as u32,
+            capabilities: all.iter().copied().filter(|_| rng.below(3) > 0).collect(),
+        })
+        .collect();
+
+    let symptoms = [Symptom::CardiacArrest, Symptom::Stroke, Symptom::MajorTrauma, Symptom::Stemi, Symptom::General];
+    let mut lat_us = Vec::with_capacity(1000);
+    let mut no_candidate = 0;
+    for _ in 0..1000 {
+        let from = nodes[rng.below(nodes.len())];
+        let p = Patient { ktas: 1 + rng.below(5) as u8, symptom: symptoms[rng.below(symptoms.len())] };
+        let t = Instant::now();
+        let r = rank(&rg, from, &p, &hospitals, Weights::default());
+        lat_us.push(t.elapsed().as_micros() as u64);
+        if r.is_empty() {
+            no_candidate += 1;
+        }
+    }
+    lat_us.sort_unstable();
+    let pct = |q: f64| lat_us[((lat_us.len() as f64 - 1.0) * q).round() as usize] as f64 / 1000.0;
+    println!(
+        "dispatch x{}: p50 {:.2}ms  p95 {:.2}ms  p99 {:.2}ms  max {:.2}ms  (후보 없음 {})",
+        lat_us.len(),
+        pct(0.50),
+        pct(0.95),
+        pct(0.99),
+        pct(1.0),
+        no_candidate
+    );
+}

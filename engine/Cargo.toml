@@ -1,0 +1,13 @@
+[package]
+name = "goldenroute-engine"
+version = "0.1.0"
+edition = "2021"
+description = "GoldenRoute 코어 라우팅·배차 엔진"
+
+[dependencies]
+petgraph = "0.6"
+osmpbf = "0.3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

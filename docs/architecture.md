@@ -1,0 +1,120 @@
+# GoldenRoute 아키텍처 설계 노트
+
+기획서(§2~§4)를 코드로 옮기면서 정한 것과, 기획서와 달라진 점을 기록한다.
+
+## 1. 병상 선점 상태 머신
+
+기획서는 "4단계 상태 머신"이라 하면서 세 상태(`AVAILABLE`, `SOFT_LOCKED`, `HARD_LOCKED`)만 적고 있다.
+네 번째를 **`OCCUPIED`(환자 인계 완료)** 로 정했다. `HARD_LOCKED` 는 "도착 직전, 이 병상은 확정"이고
+`OCCUPIED` 는 "실제 환자가 누워 있음"이라 퇴실 시점과 재이송 판단이 다르기 때문이다.
+
+```mermaid
+stateDiagram-v2
+    [*] --> AVAILABLE
+    AVAILABLE --> SOFT_LOCKED: reserve (배차 확정, TTL = ETA + 5분)
+    SOFT_LOCKED --> HARD_LOCKED: confirm (지오펜스 1km 진입)
+    HARD_LOCKED --> OCCUPIED: handover (환자 인계)
+    OCCUPIED --> AVAILABLE: discharge (퇴실·전동)
+    SOFT_LOCKED --> AVAILABLE: release (취소·전원·경로 이탈·ETA 10분 지연) / TTL 만료
+    HARD_LOCKED --> AVAILABLE: release (도착 직전 취소)
+```
+
+예약 단위로는 `QUEUED → SOFT_LOCKED → HARD_LOCKED → OCCUPIED → COMPLETED` 이고, 중간 어디서든 `RELEASED` 로 끝날 수 있다.
+병상이 `AVAILABLE` 로 돌아오는 순간 **같은 Lua 호출 안에서** 대기열 최우선 예약이 `SOFT_LOCKED` 로 승계된다.
+
+### Redis 키 설계 (`state/internal/bed/scripts/common.lua`)
+
+| 키 | 타입 | 내용 |
+| --- | --- | --- |
+| `gr:{h}:meta` | HASH | `capacity`, `hard`, `occupied` |
+| `gr:{h}:soft` | ZSET | 예약 ID → 만료 시각(ms) |
+| `gr:{h}:queue` | ZSET | 예약 ID → `KTAS × 10^13 + 도착 시각(ms)` (작을수록 우선) |
+| `gr:{h}:resv:<id>` | HASH | 상태, 구급차, KTAS, TTL, 사유. 종료 후 1시간 보존 |
+
+- 가용 병상 = `capacity − hard − occupied − |soft|`. 카운터를 따로 두지 않아 어긋날 일이 없다.
+- **TTL 을 Redis 키 만료로 하지 않은 이유**: 키 만료 이벤트(keyspace notification)는 유실될 수 있고,
+  만료 순간에 대기열 승계를 원자적으로 실행할 방법이 없다. 대신 만료 시각을 ZSET 점수로 두고
+  모든 스크립트 첫머리(`reap`)와 500ms 주기 sweeper 가 회수한다 → 노쇼 해제 지연 상한 ≈ sweep 주기.
+- `{h}` 해시 태그로 한 병원의 키를 같은 클러스터 슬롯에 묶는다. 스크립트는 `KEYS[1]` 접두사로 키를 조합한다.
+- 현재 시각은 Go 가 `ARGV` 로 넘긴다(테스트 결정성). 여러 인스턴스 간 시계 차가 문제되면
+  `redis.call('TIME')` 으로 바꾼다(Redis 7 은 스크립트 효과 복제라 허용됨).
+
+### 노쇼 판단 정책 (`state/internal/noshow`)
+
+| 조건 | 동작 |
+| --- | --- |
+| 병원 반경 1km 진입 | `confirm` |
+| 예정 경로 폴리라인에서 500m 이상 이탈이 **연속 3표본** | `release(route_deviation)` |
+| (경과 시간 + 현재 ETA) − 최초 ETA ≥ 10분 | `release(eta_delay)` |
+| 그 외 | `refresh` (TTL 을 새 ETA + 5분으로) |
+
+연속 표본 조건은 도심 고층 빌딩 사이 GPS 튐으로 멀쩡한 선점이 풀리는 것을 막는다.
+
+## 2. 배차 비용 함수 (`engine/src/cost.rs`)
+
+```
+Cost(v,h) = w1·T_drive + w2·T_wait(h, KTAS) + P_resource(h, symptom)
+T_wait    = 대기자 수 × AHEAD_FRACTION[KTAS] × 평균 처치 시간 / 의료진 수
+P_resource = ∞  (필수 자원 부재 또는 가용 병상 0)
+```
+
+- `AHEAD_FRACTION = [0, 0.2, 0.5, 0.8, 1.0]` — KTAS 1 은 대기열을 건너뛴다. 시뮬레이터 실측으로 보정할 가정값이다.
+- 엔진은 순위 목록을 돌려주고, 상태 서비스에서 1순위 선점이 실패하면(경합에서 짐) 2순위로 넘어간다.
+  즉 **경합 해결은 Redis 가, 최적화는 엔진이** 맡는다.
+- 주행 시간은 다익스트라를 병원 노드가 모두 확정될 때 끊는다. 서울 전체 OSM(수십만 노드)에서 p99 100ms 를
+  넘으면 Contraction Hierarchies(`fast_paths` 크레이트 등) 로 바꾼다. 정체 계수가 자주 바뀌므로
+  CH 는 Customizable CH(CCH) 가 맞다.
+
+## 3. 이벤트 토픽 (Redpanda) — `state/internal/stream`
+
+| 토픽 | 키 | 파티션 | 생산자 → 소비자 |
+| --- | --- | --- | --- |
+| `hospital.events` | hospitalId | 6 | HIS 시뮬레이터 → stated(`SetCapacity`) |
+| `dispatch.events` | ambulanceId | 6 | 엔진·구급대원 단말 → stated(`assign` 이면 선점, `cancel` 이면 해제) |
+| `telemetry.gps` | ambulanceId | 12 | 구급차 단말 → stated 노쇼 워커 |
+| `bed.events` | hospitalId | 6 | stated(Lua 전이 결과) → 엔진 재배차, PostGIS 투영, 대시보드 |
+
+메시지 형식은 `stream/events.go` 가 기준이다.
+
+```mermaid
+sequenceDiagram
+    participant E as 엔진/단말
+    participant R as Redpanda
+    participant S as stated (노쇼 워커)
+    participant D as Redis
+    E->>R: dispatch.events {assign, route, eta}
+    R->>S: 소비
+    S->>D: reserve.lua (SOFT_LOCKED 또는 QUEUED) + 트랙 저장
+    S->>R: bed.events
+    loop 1초마다
+        E->>R: telemetry.gps {lat, lng, eta}
+        R->>S: 소비 → noshow.Policy.Evaluate
+        S->>D: refresh / confirm / release(+대기열 승계)
+        S->>R: bed.events (전이가 있을 때)
+    end
+```
+
+**설계 결정**
+
+- **이송 트랙은 Redis 에** (`gr:track:<ambulanceId>`, 2시간 TTL). `telemetry.gps`(12)와
+  `dispatch.events`(6)는 파티션 수가 달라 같은 구급차의 레코드가 다른 인스턴스에 배정될 수 있다.
+  트랙을 메모리에 두면 그 인스턴스만 알게 되므로 공유 저장소에 둔다.
+- **at-least-once**: 처리 후에만 오프셋을 표시한다(`AutoCommitMarks` + `BlockRebalanceOnPoll`).
+  재전달돼도 결과가 같도록, `assign` 은 예약 ID 로 멱등이고 `confirm`·`release` 는 이미 넘어간 상태면 아무 일도 하지 않는다.
+  깨진 JSON 같은 독성 레코드는 건너뛰고, Redis 오류는 5회까지 지수 백오프로 재시도한다.
+- **토픽 간 순서는 보장되지 않는다.** 배차 레코드보다 텔레메트리가 먼저 처리되면 트랙이 없어 무시된다.
+  1초 뒤 다음 표본이 오므로 실제 피해는 없지만, 병원 등록과 첫 배차처럼 순서가 중요한 경우는 생산자가 맞춘다.
+- `bed.events` 는 Redis 커밋 후 발행이라 그 사이 프로세스가 죽으면 이벤트가 빠질 수 있다
+  → 다음 단계에서 Redis Stream 을 아웃박스로 두고 릴레이한다.
+
+**종단 간 측정** (`telemsim`, 로컬 Docker, Redpanda 1노드): 레코드를 보낸 뒤 해당 `bed.events` 를 받기까지
+1~7ms. 경로 이탈로 인한 해제와 대기열 승계는 같은 Lua 호출의 결과라 같은 시각에 도착한다(KPI 3 의 재배정 지연 ≈ 0).
+
+## 4. 기획서 표현 중 다듬을 곳 (면접 대비)
+
+- **"H3 반경 탐색 O(1)"**: H3 셀 조회는 O(1) 이지만 반경 탐색은 `gridDisk(k)` 로 O(k²) 셀을 본다.
+  "고정 해상도에서 상수 개 셀만 보는 근사 반경 탐색"이라고 말하는 편이 안전하다.
+- **"1초 이내 재라우팅"과 "p99 100ms"**: 두 목표가 공존한다. 엔진 연산은 100ms, 이벤트 수신부터 단말 반영까지의
+  종단 간 지연이 1초로 정리하면 모순이 없다.
+- **노쇼 해제 "3초 이내"**: 명시적 취소는 같은 Lua 호출에서 승계되므로 사실상 0초. TTL 만료·이탈 감지는
+  sweep 주기(500ms) + GPS 표본 주기 × 3 에 좌우되므로 GPS 주기를 1초 이하로 가정해야 3초가 성립한다.

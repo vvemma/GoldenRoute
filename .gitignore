@@ -1,0 +1,6 @@
+engine/target/
+dashboard/node_modules/
+dashboard/dist/
+*.osm.pbf
+.env
+*.tsbuildinfo

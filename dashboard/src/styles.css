@@ -1,0 +1,20 @@
+:root {
+  color-scheme: dark;
+  font-family: Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+  background: #0f1115;
+  color: #e8eaed;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.shell { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+.map { position: relative; }
+.panel { padding: 20px; overflow-y: auto; border-left: 1px solid #262a33; background: #14171d; }
+h1 { font-size: 18px; margin: 0 0 4px; }
+h2 { font-size: 14px; margin: 20px 0 8px; }
+.muted { color: #9aa0a6; font-size: 12px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.tile { background: #1b1f27; border-radius: 8px; padding: 10px; position: relative; }
+.tile .value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dot { position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%; }
+.log { list-style: none; padding: 0; margin: 0; font-size: 12px; line-height: 1.7; }
+.log li { border-bottom: 1px solid #20242c; }
