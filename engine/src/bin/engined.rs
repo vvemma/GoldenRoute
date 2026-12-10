@@ -241,7 +241,7 @@ mod tests {
                  "waiting": 0, "meanServiceS": 600, "servers": 1, "capabilities": ["CT"]},
                 {"id": "ready", "lat": 37.501, "lng": 127.0, "availableBeds": 1,
                  "waiting": 10, "meanServiceS": 600, "servers": 2,
-                 "capabilities": ["CT", "Neurosurgeon"]}
+                 "capabilities": ["CT", "NEUROSURGEON"]}
             ]
         })
     }

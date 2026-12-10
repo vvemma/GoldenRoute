@@ -9,13 +9,11 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum Capability {
-    #[serde(rename = "CT")]
     Ct,
-    #[serde(rename = "MRI")]
     Mri,
     Angiography,
-    #[serde(rename = "ECMO")]
     Ecmo,
     Ventilator,
     TraumaSurgeon,
@@ -166,5 +164,29 @@ mod tests {
             symptom: Symptom::General,
         };
         assert!(cost(Weights::default(), 100.0, &h, &p).is_infinite());
+    }
+
+    #[test]
+    fn capability_names_use_screaming_snake_case() {
+        let expected = [
+            (Capability::Ct, "CT"),
+            (Capability::Mri, "MRI"),
+            (Capability::Angiography, "ANGIOGRAPHY"),
+            (Capability::Ecmo, "ECMO"),
+            (Capability::Ventilator, "VENTILATOR"),
+            (Capability::TraumaSurgeon, "TRAUMA_SURGEON"),
+            (Capability::Neurosurgeon, "NEUROSURGEON"),
+            (Capability::Cardiologist, "CARDIOLOGIST"),
+        ];
+        for (capability, name) in expected {
+            assert_eq!(
+                serde_json::to_string(&capability).unwrap(),
+                format!("\"{name}\"")
+            );
+            assert_eq!(
+                serde_json::from_str::<Capability>(&format!("\"{name}\"")).unwrap(),
+                capability
+            );
+        }
     }
 }

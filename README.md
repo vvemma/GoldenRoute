@@ -83,7 +83,7 @@ http://localhost:5173 을 연다. 백엔드 없이 화면만 볼 때는 http://l
 
 `/rank` 요청은 `from` (`lat`, `lng`), `ktas` (1~5), `symptom` (`cardiac_arrest`, `stroke`, `major_trauma`, `stemi`, `general`), `hospitals` 배열을 받는다.
 병원에는 `id`, `lat`, `lng`, `availableBeds`, `waiting`, `meanServiceS`, `servers`, `capabilities` 를 지정한다.
-자원 이름은 `CT`, `MRI`, `Angiography`, `ECMO`, `Ventilator`, `TraumaSurgeon`, `Neurosurgeon`, `Cardiologist` 이다.
+자원 이름은 `CT`, `MRI`, `ANGIOGRAPHY`, `ECMO`, `VENTILATOR`, `TRAUMA_SURGEON`, `NEUROSURGEON`, `CARDIOLOGIST` 이다.
 선택적 `weights` 는 `drive`, `wait` 를 모두 지정하며 기본값은 각각 1이다.
 응답은 비용 오름차순 `candidates` (`hospitalId`, `driveS`, `waitS`, `cost`), 병상·자원을 무시한 `baseline` (`hospitalId`, `driveS`, 도달 가능한 병원이 없으면 `null`), `elapsedMs` 를 포함한다.
 잘못된 입력에는 이유와 함께 HTTP 400 을 반환한다.
