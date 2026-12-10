@@ -50,7 +50,7 @@ services:
     volumes:
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U golden -d goldenroute"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U golden -d goldenroute"]
       interval: 5s
       retries: 20
 
