@@ -101,3 +101,14 @@ services:
       SPEEDUP: "6"
       RATE_PER_MIN: "1.2"
     depends_on: [stated]
+
+  nemcsync:
+    profiles: ["nemc"]
+    build: ./state
+    entrypoint: ["/nemcsync"]
+    environment:
+      NEMC_SERVICE_KEY: ${NEMC_SERVICE_KEY:-}
+      SYNC_INTERVAL: ${SYNC_INTERVAL:-60s}
+      KAFKA_BROKERS: redpanda:9092
+    depends_on:
+      redpanda-init: { condition: service_completed_successfully }

@@ -69,12 +69,14 @@ P_resource = ∞  (필수 자원 부재 또는 가용 병상 0)
 
 | 토픽 | 키 | 파티션 | 생산자 → 소비자 |
 | --- | --- | --- | --- |
-| `hospital.events` | hospitalId | 6 | HIS 시뮬레이터 → stated(`SetCapacity`) |
+| `hospital.events` | hospitalId | 6 | HIS 시뮬레이터·공공데이터 수집기 → stated(`SetCapacity`) |
 | `dispatch.events` | ambulanceId | 6 | 엔진·구급대원 단말 → stated(`assign` 선점, `cancel` 해제, `handover` 인계, `discharge` 퇴실) |
 | `telemetry.gps` | ambulanceId | 12 | 구급차 단말 → stated 노쇼 워커 |
 | `bed.events` | hospitalId | 6 | stated(Lua 전이 결과) → 엔진 재배차, PostGIS 투영, 대시보드 |
 
 메시지 형식은 `stream/events.go` 가 기준이다.
+공공데이터 수집기는 장비 가용 시 `capabilities` 에 `CT`, `MRI`, `ANGIOGRAPHY`, `ECMO`, `VENTILATOR` 를 넣는다.
+수집기의 `capacity` 는 API 가 보고한 가용 병상 수이지만 stated 는 총량으로 처리하므로 선점·입원을 다시 차감한다.
 
 ```mermaid
 sequenceDiagram

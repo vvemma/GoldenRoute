@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<response><header><resultCode>00</resultCode><resultMsg>NORMAL SERVICE.</resultMsg></header>
+<body><items>
+<item><hpid>TEST001</hpid><dutyName>가상 응급의료기관</dutyName><wgs84Lat>37.5</wgs84Lat><wgs84Lon>127.0</wgs84Lon></item>
+<item><hpid>TEST002</hpid><dutyName>가상 의료기관</dutyName><wgs84Lat>37.6</wgs84Lat><wgs84Lon>126.9</wgs84Lon></item>
+</items><numOfRows>100</numOfRows><pageNo>1</pageNo><totalCount>2</totalCount></body></response>

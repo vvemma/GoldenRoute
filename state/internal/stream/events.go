@@ -15,12 +15,13 @@ const (
 
 // HospitalStatus 는 HIS 시뮬레이터(또는 공공데이터 동기화)가 보내는 병원 현황이다. 키: hospitalId.
 type HospitalStatus struct {
-	HospitalID string  `json:"hospitalId"`
-	Capacity   int     `json:"capacity"`
-	Name       string  `json:"name,omitempty"`
-	Lat        float64 `json:"lat,omitempty"`
-	Lng        float64 `json:"lng,omitempty"`
-	At         int64   `json:"atMs"`
+	HospitalID   string   `json:"hospitalId"`
+	Capacity     int      `json:"capacity"`
+	Name         string   `json:"name,omitempty"`
+	Lat          float64  `json:"lat,omitempty"`
+	Lng          float64  `json:"lng,omitempty"`
+	At           int64    `json:"atMs"`
+	Capabilities []string `json:"capabilities,omitempty"`
 }
 
 // Dispatch 는 배차 엔진·구급대원 단말이 보내는 배차 이벤트다. 키: ambulanceId.
