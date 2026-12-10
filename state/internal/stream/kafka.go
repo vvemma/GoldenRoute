@@ -2,47 +2,15 @@ package stream
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"sync"
 	"time"
 
-	"github.com/goldenroute/state/internal/bed"
 	"github.com/twmb/franz-go/pkg/kgo"
 )
 
-// KafkaSink 는 상태 전이를 bed.events 로 내보낸다. 키가 hospitalId 라서
-// 한 병원의 전이는 한 파티션에 발생 순서대로 쌓인다(멱등 프로듀서가 파티션 내 순서를 지킨다).
-//
-// 발행은 비동기다. 레코드마다 브로커 확인을 기다리면 소비 루프가 그만큼 직렬로 막혀
-// 동시 배차 1,000건에서 p99 가 수백 ms 로 늘었다(docs/loadtest.md). 소비 루프는 배치 끝에
-// Flush 로 한꺼번에 기다린 뒤 오프셋을 표시한다.
-//
-// Redis 커밋 뒤에 발행하므로, 그 사이 프로세스가 죽으면 이벤트가 빠질 수 있다.
-// (보완책: Redis Stream 아웃박스 → 릴레이. docs/architecture.md §3)
-type KafkaSink struct {
-	Client *kgo.Client
-	Log    *slog.Logger
-}
-
-func (k KafkaSink) Publish(ctx context.Context, ts []bed.Transition) {
-	// HTTP 요청 ctx 는 응답과 함께 취소되므로, 취소되면 아직 안 나간 레코드가 버려진다. 떼어 낸다.
-	ctx = context.WithoutCancel(ctx)
-	for _, t := range ts {
-		b, _ := json.Marshal(t)
-		k.Client.Produce(ctx, &kgo.Record{Topic: TopicBed, Key: []byte(t.HospitalID), Value: b}, func(r *kgo.Record, err error) {
-			if err != nil {
-				k.Log.Error("publish bed.events", "err", err, "hospitalId", string(r.Key))
-			}
-		})
-	}
-}
-
-// Flush 는 지금까지 Publish 한 레코드가 브로커에 확인될 때까지 기다린다.
-func (k KafkaSink) Flush(ctx context.Context) error { return k.Client.Flush(ctx) }
-
-// flusher 는 비동기 Sink 가 배치 경계에서 발행 완료를 기다릴 수 있게 한다.
+// flusher 는 Sink 가 소비 배치 경계에서 발행을 마무리할 수 있게 한다(OutboxSink 는 아웃박스를 비운다).
 type flusher interface{ Flush(context.Context) error }
 
 // Consume 는 hospital.events · dispatch.events · telemetry.gps 를 읽어 Worker 에 넘긴다.

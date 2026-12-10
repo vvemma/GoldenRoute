@@ -25,6 +25,7 @@ import (
 	"github.com/goldenroute/state/internal/noshow"
 	"github.com/goldenroute/state/internal/stream"
 	"github.com/redis/go-redis/v9"
+	"github.com/twmb/franz-go/pkg/kgo"
 )
 
 func env(k, def string) string {
@@ -55,16 +56,15 @@ func main() {
 			log.Error("kafka producer", "err", err)
 			os.Exit(1)
 		}
-		defer func() {
-			// 비동기 발행이라 종료 전에 남은 bed.events 를 내보낸다
-			fctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancel()
-			if err := prod.Flush(fctx); err != nil {
-				log.Error("flush bed.events on shutdown", "err", err)
-			}
-			prod.Close()
-		}()
-		sink = stream.KafkaSink{Client: prod, Log: log}
+		defer prod.Close()
+		// bed.events 는 Lua 가 쌓은 아웃박스를 릴레이가 옮긴다. 종료 시 마지막으로 비운 뒤 프로듀서를 닫는다.
+		relay := &stream.Relay{Redis: rdb, Log: log, Produce: func(ctx context.Context, recs ...*kgo.Record) error {
+			return prod.ProduceSync(ctx, recs...).FirstErr()
+		}}
+		relayDone := make(chan struct{})
+		go func() { defer close(relayDone); relay.Run(ctx, 200*time.Millisecond) }()
+		defer func() { <-relayDone }()
+		sink = stream.OutboxSink{Relay: relay}
 
 		cons, err := stream.NewConsumerClient(brokers, env("KAFKA_GROUP", "stated"))
 		if err != nil {

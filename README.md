@@ -80,7 +80,7 @@ http://localhost:5173 을 연다. 백엔드 없이 화면만 볼 때는 http://l
 - [ ] 공공데이터포털 응급의료기관 API 연동, H3 인덱싱 (1~2주차)
 - [x] Redpanda 연동: `hospital.events`·`dispatch.events`·`telemetry.gps` 소비 → 노쇼 워커, `bed.events` 발행, `telemsim` 종단 간 검증
 - [x] 대시보드 실데이터 연결: stated SSE 게이트웨이(`/stream`) + 병원 현황 API, 실시간 부하 생성기 `fleetsim`
-- [ ] `bed.events` 아웃박스(Redis Stream)
+- [x] `bed.events` 아웃박스(Redis Stream) — 프로세스가 죽어도 전이 유실 없음, 동시 배차 1,000건 p99 ≈ 100ms
 - [ ] 엔진 HTTP/gRPC 서비스화, CH/CCH
 - [x] 시나리오 생성기, A/B 비교 시뮬레이터 `cmd/absim` — 실제 Lua 상태 머신으로 Baseline 과 비교, 결과는 [`docs/ab-simulation.md`](docs/ab-simulation.md)
 - [x] 상태 지연·선점 위반 민감도 실험 — 보고 30분 지연·위반 30% 에서도 재이송률 40% → 14%
