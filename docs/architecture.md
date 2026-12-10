@@ -39,6 +39,14 @@ stateDiagram-v2
 - 현재 시각은 Go 가 `ARGV` 로 넘긴다(테스트 결정성). 여러 인스턴스 간 시계 차가 문제되면
   `redis.call('TIME')` 으로 바꾼다(Redis 7 은 스크립트 효과 복제라 허용됨).
 
+### 외부 가용 병상 보고 (`set_available.lua`)
+
+공공데이터 API(`hvec`)처럼 "지금 비어 있는 병상 수"만 주는 출처는 총 병상(`capacity`)으로 넣으면 안 된다.
+그 수에는 우리가 입원시킨 환자(OCCUPIED)가 이미 빠져 있어 한 번 더 빼게 된다. 그래서 `hospital.events` 의
+`availableBeds` 로 받아 원자적으로 `capacity = availableBeds + occupied` 로 맞춘다. 그러면
+가용 = 보고된 가용 − (오는 중인 SOFT + HARD) 이다. 보고가 선점보다 적으면 가용이 음수(초과 약속)가 될 수 있고,
+그 구급차는 도착 시 재이송 위험이 있다(민감도 실험의 "보고 지연"). 병상이 늘면 같은 호출에서 대기열을 승계한다.
+
 ### 노쇼 판단 정책 (`state/internal/noshow`)
 
 | 조건 | 동작 |

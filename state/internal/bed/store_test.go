@@ -183,3 +183,54 @@ func TestReserveIsIdempotent(t *testing.T) {
 		t.Fatalf("available = %d, want 1", avail)
 	}
 }
+
+// 외부 가용 수로 맞추면 우리 OCCUPIED 는 다시 빼지 않고, 오는 중인 선점만 뺀다. 늘면 대기열을 승계한다.
+func TestSetAvailableNoDoubleCount(t *testing.T) {
+	st, _ := newTestStore(t)
+	ctx := context.Background()
+	_ = st.SetCapacity(ctx, "H", 3)
+	must(st.Reserve(ctx, ReserveRequest{HospitalID: "H", ReservationID: "in", KTAS: 3, ETA: time.Minute}))
+	must(st.Confirm(ctx, "H", "in"))
+	must(st.Handover(ctx, "H", "in"))                                                                                    // 우리 환자 1명 입원
+	must(st.Reserve(ctx, ReserveRequest{HospitalID: "H", ReservationID: "otw", KTAS: 3, ETA: time.Minute}))              // 오는 중
+	must(st.Reserve(ctx, ReserveRequest{HospitalID: "H", ReservationID: "q", KTAS: 2, ETA: time.Minute, Enqueue: true})) // 남은 1자리
+
+	// 병원 보고: 지금 빈 병상 1개(우리 입원 환자는 이미 반영, 오는 중인 구급차는 미반영)
+	res, err := st.SetAvailable(ctx, "H", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snap := snapshotOf(t, st, "H")
+	// 오는 중 2건(otw, q)인데 빈 병상 1개: 초과 약속(-1). 우리 입원 환자(1)는 다시 빼지 않는다.
+	if snap.Available != -1 || snap.Soft != 2 || snap.Capacity != 2 || len(res.Transitions) != 0 {
+		t.Fatalf("after avail=1: %+v transitions=%v", snap, res.Transitions)
+	}
+
+	// 대기열 하나 더, 그리고 병원 보고가 2로 늘면 승계
+	must(st.Reserve(ctx, ReserveRequest{HospitalID: "H", ReservationID: "q2", KTAS: 2, ETA: time.Minute, Enqueue: true}))
+	res, err = st.SetAvailable(ctx, "H", 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Transitions) != 1 || res.Transitions[0].ReservationID != "q2" || res.Transitions[0].Reason != "promoted" {
+		t.Fatalf("want q2 promoted, got %+v", res.Transitions)
+	}
+	if snap := snapshotOf(t, st, "H"); snap.Capacity != 4 || snap.Available != 0 {
+		t.Fatalf("capacity must be avail(3)+occupied(1): %+v", snap)
+	}
+}
+
+func snapshotOf(t *testing.T, st *Store, h string) Snapshot {
+	t.Helper()
+	ss, err := st.Snapshots(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range ss {
+		if s.ID == h {
+			return s
+		}
+	}
+	t.Fatalf("no snapshot for %s", h)
+	return Snapshot{}
+}

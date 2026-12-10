@@ -68,7 +68,7 @@ func NewStore(rdb redis.UniversalClient) (*Store, error) {
 		return nil, err
 	}
 	s := &Store{rdb: rdb, Buffer: 5 * time.Minute, Now: time.Now, scripts: map[string]*redis.Script{}}
-	for _, name := range []string{"reserve", "refresh", "advance", "release", "tick"} {
+	for _, name := range []string{"reserve", "refresh", "advance", "release", "tick", "set_available"} {
 		body, err := scriptFS.ReadFile("scripts/" + name + ".lua")
 		if err != nil {
 			return nil, err
@@ -89,6 +89,16 @@ func (s *Store) SetCapacity(ctx context.Context, hospitalID string, capacity int
 	pipe.SAdd(ctx, hospitalsKey, hospitalID)
 	_, err := pipe.Exec(ctx)
 	return err
+}
+
+// SetAvailable 은 외부가 보고한 "지금 비어 있는 병상 수"로 용량을 맞추고(capacity = avail + 우리 OCCUPIED),
+// 병상이 늘어 승계가 일어나면 그 전이를 돌려준다. 총 병상 수를 아는 경우에는 SetCapacity 를 쓴다.
+func (s *Store) SetAvailable(ctx context.Context, hospitalID string, avail int) (Result, error) {
+	if err := s.rdb.SAdd(ctx, hospitalsKey, hospitalID).Err(); err != nil {
+		return Result{}, err
+	}
+	now := s.nowMs()
+	return s.run(ctx, "set_available", hospitalID, now, now, avail)
 }
 
 // SetInfo 는 관제 화면에 쓸 병원 이름·좌표를 저장한다.

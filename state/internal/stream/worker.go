@@ -52,6 +52,14 @@ func (w *Worker) Handle(ctx context.Context, topic string, value []byte) error {
 				return err
 			}
 		}
+		if e.AvailableBeds != nil {
+			res, err := w.Store.SetAvailable(ctx, e.HospitalID, *e.AvailableBeds)
+			if err != nil {
+				return err
+			}
+			w.Sink.Publish(ctx, res.Transitions)
+			return nil
+		}
 		return w.Store.SetCapacity(ctx, e.HospitalID, e.Capacity)
 	case TopicDispatch:
 		var e Dispatch

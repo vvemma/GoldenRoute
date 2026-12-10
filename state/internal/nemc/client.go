@@ -109,7 +109,8 @@ func (c *Client) Statuses(ctx context.Context, hospitals map[string]Hospital) ([
 			c.log.Warn("응급실 과밀", "hospitalId", id, "beds", beds)
 			beds = 0
 		}
-		s := stream.HospitalStatus{HospitalID: id, Name: h.Name, Lat: h.Lat, Lng: h.Lng, Capacity: beds, At: now}
+		avail := beds
+		s := stream.HospitalStatus{HospitalID: id, Name: h.Name, Lat: h.Lat, Lng: h.Lng, AvailableBeds: &avail, At: now}
 		for _, cap := range []struct{ value, name string }{
 			{v.CT, "CT"}, {v.MRI, "MRI"}, {v.Angio, "ANGIOGRAPHY"}, {v.ECMO, "ECMO"}, {v.Venti, "VENTILATOR"},
 		} {

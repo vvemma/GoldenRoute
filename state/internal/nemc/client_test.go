@@ -70,11 +70,11 @@ func TestStatuses(t *testing.T) {
 		t.Fatalf("statuses: %+v", statuses)
 	}
 	s := statuses[0]
-	if s.HospitalID != "TEST001" || s.Name != "가상 응급의료기관" || s.Lat != 37.5 || s.Lng != 127 || s.Capacity != 4 || s.At == 0 ||
+	if s.HospitalID != "TEST001" || s.Name != "가상 응급의료기관" || s.Lat != 37.5 || s.Lng != 127 || s.AvailableBeds == nil || *s.AvailableBeds != 4 || s.Capacity != 0 || s.At == 0 ||
 		!reflect.DeepEqual(s.Capabilities, []string{"CT", "ANGIOGRAPHY", "ECMO", "VENTILATOR"}) {
 		t.Fatalf("status: %+v", s)
 	}
-	if statuses[1].Capacity != 0 || !strings.Contains(logs.String(), "과밀") {
+	if statuses[1].AvailableBeds == nil || *statuses[1].AvailableBeds != 0 || !strings.Contains(logs.String(), "과밀") {
 		t.Fatalf("negative capacity/log: %+v %s", statuses[1], logs.String())
 	}
 }

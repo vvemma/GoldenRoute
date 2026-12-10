@@ -15,13 +15,16 @@ const (
 
 // HospitalStatus 는 HIS 시뮬레이터(또는 공공데이터 동기화)가 보내는 병원 현황이다. 키: hospitalId.
 type HospitalStatus struct {
-	HospitalID   string   `json:"hospitalId"`
-	Capacity     int      `json:"capacity"`
-	Name         string   `json:"name,omitempty"`
-	Lat          float64  `json:"lat,omitempty"`
-	Lng          float64  `json:"lng,omitempty"`
-	At           int64    `json:"atMs"`
-	Capabilities []string `json:"capabilities,omitempty"`
+	HospitalID string `json:"hospitalId"`
+	Capacity   int    `json:"capacity"` // 응급실 총 병상 수. AvailableBeds 가 있으면 쓰지 않는다
+	// AvailableBeds 는 외부(공공데이터 API hvec 등)가 보고한 "지금 비어 있는 병상 수"다.
+	// 있으면 stated 는 이 값으로 용량을 맞춘다(bed.Store.SetAvailable). 총 병상 수와 섞지 않는다.
+	AvailableBeds *int     `json:"availableBeds,omitempty"`
+	Name          string   `json:"name,omitempty"`
+	Lat           float64  `json:"lat,omitempty"`
+	Lng           float64  `json:"lng,omitempty"`
+	At            int64    `json:"atMs"`
+	Capabilities  []string `json:"capabilities,omitempty"`
 }
 
 // Dispatch 는 배차 엔진·구급대원 단말이 보내는 배차 이벤트다. 키: ambulanceId.
