@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DeckGL, LineLayer, ScatterplotLayer, TextLayer } from 'deck.gl';
 import { Map as BaseMap } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { availableBeds, type AmbState, type AmbulanceView, type Feed, type HospitalView } from './feed';
 import { LiveFeed } from './live';
 import { Simulator } from './sim';
+import { MetricsPanel } from './MetricsPanel';
 
 type RGB = [number, number, number];
 type RGBA = [number, number, number, number];
@@ -32,6 +33,8 @@ function bedColor(h: HospitalView): RGB {
 
 export default function App() {
   const [feed, setFeed] = useState<Feed | null>(null);
+  const [selectedHospital, setSelectedHospital] = useState<string>();
+  const resetHospital = useCallback(() => setSelectedHospital(undefined), []);
   const [, setFrame] = useState(0);
   const last = useRef(performance.now());
 
@@ -73,6 +76,7 @@ export default function App() {
     new ScatterplotLayer<HospitalView>({
       id: 'hospitals',
       data: hospitals,
+      pickable: true,
       getPosition: (h) => h.position,
       getRadius: (h) => 250 + h.capacity * 40,
       getFillColor: (h) => [...bedColor(h), 200] as RGBA,
@@ -113,7 +117,7 @@ export default function App() {
   return (
     <div className="shell">
       <div className="map">
-        <DeckGL initialViewState={INITIAL_VIEW} controller layers={layers}>
+        <DeckGL initialViewState={INITIAL_VIEW} controller layers={layers} onClick={(info) => setSelectedHospital(info.layer?.id === 'hospitals' ? (info.object as HospitalView).id : undefined)}>
           <BaseMap mapStyle={BASEMAP} />
         </DeckGL>
         <Legend />
@@ -134,6 +138,15 @@ export default function App() {
           <Tile label={MODE === 'live' ? '재이송' : '병상 없음'} value={feed.stats.noBed} />
         </div>
         {MODE === 'live' && beds.queued > 0 && <p className="muted">병상 대기열 {beds.queued}대</p>}
+        {feed instanceof LiveFeed && (
+          <MetricsPanel
+            metrics={feed.metrics}
+            now={Math.floor(Date.now() / 10_000) * 10_000}
+            hospitalId={selectedHospital}
+            hospitalName={selectedHospital ? byId[selectedHospital]?.name ?? selectedHospital : undefined}
+            onReset={resetHospital}
+          />
+        )}
         <h2>상태 전이</h2>
         <ol className="log">
           {feed.log.map((l, i) => (

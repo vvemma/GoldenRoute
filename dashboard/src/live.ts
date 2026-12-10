@@ -4,6 +4,7 @@
 //   telemetry.gps   → 위치
 //   bed.events      → 예약 상태(선점·확정·인계·해제)
 import type { AmbState, AmbulanceView, Feed, HospitalView, LogEntry } from './feed';
+import { emptyMetrics, recordSnapshot, recordTransition, type Transition } from './metrics';
 
 interface Snapshot {
   id: string;
@@ -15,15 +16,6 @@ interface Snapshot {
   hard: number;
   occupied: number;
   queued: number;
-}
-
-interface Transition {
-  reservationId: string;
-  hospitalId: string;
-  from: string;
-  to: string;
-  reason: string;
-  atMs: number;
 }
 
 interface Dispatch {
@@ -70,6 +62,7 @@ export class LiveFeed implements Feed {
   ambulances: AmbulanceView[] = [];
   log: LogEntry[] = [];
   stats = { dispatched: 0, released: 0, noBed: 0 };
+  metrics = emptyMetrics();
 
   private tracked = new Map<string, Tracked>(); // ambulanceId →
   private byResv = new Map<string, string>(); // reservationId → ambulanceId
@@ -123,6 +116,7 @@ export class LiveFeed implements Feed {
       const res = await fetch(`${this.base}/hospitals`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const snaps: Snapshot[] = await res.json();
+      this.metrics = recordSnapshot(this.metrics, Object.fromEntries(snaps.map((s) => [s.id, s.capacity - s.soft - s.hard - s.occupied])), Date.now());
       this.hospitals = snaps
         .filter((s) => s.name && s.lat && s.lng) // 좌표 없는 병원(검증 시나리오 등)은 지도에 못 그린다
         .map((s) => ({ id: s.id, name: s.name, position: [s.lng, s.lat], capacity: s.capacity, soft: s.soft, hard: s.hard, occupied: s.occupied, queued: s.queued }));
@@ -164,6 +158,7 @@ export class LiveFeed implements Feed {
   }
 
   private onBed(t: Transition) {
+    this.metrics = recordTransition(this.metrics, t, Date.now());
     const ambId = this.byResv.get(t.reservationId);
     const a = ambId ? this.tracked.get(ambId) : undefined;
     // fleetsim 의 실행 접두사(F1234-)는 화면에서 뗀다. 화면을 열기 전에 배차된 건은 예약 ID 로 보인다.

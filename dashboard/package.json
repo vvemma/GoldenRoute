@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "test": "node --test metrics.test.mjs",
     "preview": "vite preview"
   },
   "devDependencies": {
