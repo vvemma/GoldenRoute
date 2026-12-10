@@ -54,6 +54,8 @@ cd dashboard; npm install; npm run dev
 
 http://localhost:5173 을 연다. 백엔드 없이 화면만 볼 때는 http://localhost:5173/?mode=mock
 
+서울 응급의료기관 공공데이터 수집기는 공공데이터포털에서 발급한 **디코딩된** 인증키를 환경 변수 `NEMC_SERVICE_KEY` 에 설정한 뒤 `docker compose --profile app --profile nemc up -d --build` 로 실행한다. `SYNC_INTERVAL` 은 Go 시간 형식(예: `60s`, 기본 60초)이며 기본정보는 시작 시 한 번 조회하고 가용병상은 매 주기 조회한다. `hospital.events` 의 `capacity` 에 API 의 가용 병상(`hvec`)을 그대로 보내므로, stated 가 이를 총 병상 수로 취급하고 선점·입원 수를 다시 차감하는 현재 구현에서는 실제 가용 수보다 적게 계산될 수 있다. 실제 이송 판단에는 사용하지 말고 병원에 직접 확인한다. `fleetsim` 과 동시에 실행하면 같은 토픽에 서로 다른 병원 정보가 발행된다.
+
 ## 상태 서비스 API
 
 | 메서드 | 경로 | 설명 |
@@ -77,7 +79,8 @@ http://localhost:5173 을 연다. 백엔드 없이 화면만 볼 때는 http://l
 - [x] 병상 선점 Lua 스크립트 + 동시성·TTL·승계 테스트 (6~8주차 핵심을 앞당김)
 - [x] 비용 함수·순위 산정, 합성 격자 벤치마크 (3~5주차 일부)
 - [x] OSM PBF 로더 (실제 데이터로는 아직 미검증)
-- [ ] 공공데이터포털 응급의료기관 API 연동, H3 인덱싱 (1~2주차)
+- [x] 공공데이터포털 응급의료기관 API 연동 (1~2주차)
+- [ ] H3 인덱싱 (1~2주차)
 - [x] Redpanda 연동: `hospital.events`·`dispatch.events`·`telemetry.gps` 소비 → 노쇼 워커, `bed.events` 발행, `telemsim` 종단 간 검증
 - [x] 대시보드 실데이터 연결: stated SSE 게이트웨이(`/stream`) + 병원 현황 API, 실시간 부하 생성기 `fleetsim`
 - [ ] `bed.events` 아웃박스(Redis Stream)
