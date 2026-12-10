@@ -99,6 +99,12 @@ export class LiveFeed implements Feed {
     return `실데이터 · Redpanda 연결됨 · 구급차 ${this.ambulances.length}대`;
   }
 
+  connectionState() {
+    if (this.connected) return '연결됨';
+    if (this.es.readyState === EventSource.CLOSED) return '연결 끊김';
+    return this.lastError ? '재연결 중' : '연결 중';
+  }
+
   formatTime(t: number) {
     return new Date(t).toLocaleTimeString('ko-KR', { hour12: false });
   }
