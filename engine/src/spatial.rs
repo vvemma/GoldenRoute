@@ -50,13 +50,13 @@ fn xyz(p: LatLng) -> [f64; 3] {
 }
 
 impl SpatialIndex {
-    pub(crate) fn build(graph: &DiGraph<LatLng, Road>) -> Option<Self> {
+    pub(crate) fn build(graph: &DiGraph<LatLng, Road>, nodes: &[NodeIndex]) -> Option<Self> {
         let mut index = Self {
             buckets: HashMap::new(),
-            points: Vec::with_capacity(graph.node_count()),
+            points: Vec::with_capacity(nodes.len()),
             bounds: Vec::new(),
         };
-        for node in graph.node_indices() {
+        for &node in nodes {
             let p = graph[node];
             index.buckets.entry(cell(p)?).or_default().push(node);
             index.points.push(Point { node, xyz: xyz(p) });
