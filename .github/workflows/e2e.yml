@@ -88,7 +88,7 @@ jobs:
           ' "$RUNNER_TEMP/loadgen.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 실패 로그 수집
         if: failure()
-        run: docker compose logs --no-color > "$RUNNER_TEMP/compose-logs.txt" 2>&1 || true
+        run: docker compose --profile app --profile sim logs --no-color > "$RUNNER_TEMP/compose-logs.txt" 2>&1 || true
       - name: 실패 로그 업로드
         if: failure()
         uses: actions/upload-artifact@v7.0.2
@@ -98,4 +98,4 @@ jobs:
           if-no-files-found: error
       - name: Compose 정리
         if: always()
-        run: docker compose down -v
+        run: docker compose --profile app --profile sim down -v
