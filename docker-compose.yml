@@ -1,6 +1,6 @@
 # GoldenRoute 로컬 인프라
 #   docker compose up -d                 # Redpanda · Redis · PostGIS
-#   docker compose --profile app up -d   # + Go 상태 서비스(stated, Redpanda 연동)
+#   docker compose --profile app up -d   # + 상태 서비스와 엔진 HTTP 서비스
 #   docker compose --profile app --profile sim run --rm telemsim   # 종단 간 시나리오 검증
 #   docker compose --profile app --profile fleet up -d             # 관제 화면용 실시간 부하
 services:
@@ -49,6 +49,12 @@ services:
       - "5432:5432"
     volumes:
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+  engine:
+    profiles: ["app"]
+    build: ./engine
+    ports:
+      - "8090:8090"
 
   stated:
     profiles: ["app"]

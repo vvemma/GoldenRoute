@@ -5,13 +5,17 @@
 //! 단위는 모두 초. P_resource 는 필수 자원이 없으면 무한대라서 그 병원은 후보에서 빠진다.
 
 use petgraph::graph::NodeIndex;
+use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Capability {
+    #[serde(rename = "CT")]
     Ct,
+    #[serde(rename = "MRI")]
     Mri,
     Angiography,
+    #[serde(rename = "ECMO")]
     Ecmo,
     Ventilator,
     TraumaSurgeon,
@@ -19,7 +23,8 @@ pub enum Capability {
     Cardiologist,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Symptom {
     CardiacArrest,
     Stroke,
