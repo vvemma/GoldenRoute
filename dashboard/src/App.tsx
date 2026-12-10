@@ -65,6 +65,7 @@ export default function App() {
     { soft: 0, hard: 0, occupied: 0, queued: 0 },
   );
   const connection = feed instanceof LiveFeed ? feed.connectionState() : undefined;
+  const logOccurrences = new Map<string, number>();
 
   return (
     <div className="shell">
@@ -112,11 +113,16 @@ export default function App() {
         )}
         <h2>상태 전이</h2>
         <ol className="log" aria-live="polite" aria-relevant="additions text">
-          {feed.log.map((l, i) => (
-            <li key={`${l.t}-${l.text}-${i}`}>
-              <span className="muted">{feed.formatTime(l.t)}</span> {l.text}
-            </li>
-          ))}
+          {feed.log.map((l) => {
+            const entry = `${l.t}-${l.text}`;
+            const occurrence = logOccurrences.get(entry) ?? 0;
+            logOccurrences.set(entry, occurrence + 1);
+            return (
+              <li key={`${entry}-${occurrence}`}>
+                <span className="muted">{feed.formatTime(l.t)}</span> {l.text}
+              </li>
+            );
+          })}
         </ol>
       </aside>
     </div>
