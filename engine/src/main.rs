@@ -107,10 +107,15 @@ fn main() {
         Neurosurgeon,
         Cardiologist,
     ];
+    // engined 와 같이 좌표를 스냅해서 쓴다(최대 강한 연결 요소 안의 노드). 스냅 시간은 배차 지연에서 뺀다.
+    let snap = |i: usize| {
+        rg.nearest_node(rg.g[nodes[i]])
+            .expect("스냅 대상 노드가 없다")
+    };
     let hospitals: Vec<Hospital> = (0..40)
         .map(|i| Hospital {
             id: format!("H{i:02}"),
-            node: nodes[rng.below(nodes.len())],
+            node: snap(rng.below(nodes.len())),
             available_beds: rng.below(6) as u32,
             waiting: rng.below(25) as u32,
             mean_service_s: 600.0,
@@ -129,7 +134,7 @@ fn main() {
     let mut lat_us = Vec::with_capacity(1000);
     let mut no_candidate = 0;
     for _ in 0..1000 {
-        let from = nodes[rng.below(nodes.len())];
+        let from = snap(rng.below(nodes.len()));
         let p = Patient {
             ktas: 1 + rng.below(5) as u8,
             symptom: symptoms[rng.below(symptoms.len())],
