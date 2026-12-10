@@ -13,17 +13,30 @@ fn main() {
     let t = Instant::now();
     let rg = osm::load(&path).expect("OSM PBF 읽기 실패");
     let g = &*rg.g;
-    println!("load: {:?}, nodes {}, edges {}", t.elapsed(), g.node_count(), g.edge_count());
+    println!(
+        "load: {:?}, nodes {}, edges {}",
+        t.elapsed(),
+        g.node_count(),
+        g.edge_count()
+    );
 
     let t = Instant::now();
     let mut sizes: Vec<usize> = kosaraju_scc(g).iter().map(|c| c.len()).collect();
     sizes.sort_unstable_by(|a, b| b.cmp(a));
     let n = g.node_count().max(1) as f64;
     println!("scc: {} components in {:?}", sizes.len(), t.elapsed());
-    println!("largest: {} ({:.1}% of nodes)", sizes[0], sizes[0] as f64 / n * 100.0);
+    println!(
+        "largest: {} ({:.1}% of nodes)",
+        sizes[0],
+        sizes[0] as f64 / n * 100.0
+    );
     println!("top5: {:?}", &sizes[..sizes.len().min(5)]);
     let singletons = sizes.iter().filter(|&&s| s == 1).count();
-    println!("singleton components: {} ({:.1}% of nodes)", singletons, singletons as f64 / n * 100.0);
+    println!(
+        "singleton components: {} ({:.1}% of nodes)",
+        singletons,
+        singletons as f64 / n * 100.0
+    );
 
     let (mut lat0, mut lat1, mut lng0, mut lng1) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
     for p in g.node_weights() {
