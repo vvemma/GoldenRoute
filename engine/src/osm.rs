@@ -29,7 +29,9 @@ fn default_speed(highway: &str) -> Option<f64> {
         "primary" => 60.0,
         "secondary" => 50.0,
         "tertiary" => 40.0,
-        "motorway_link" | "trunk_link" | "primary_link" | "secondary_link" | "tertiary_link" => 40.0,
+        "motorway_link" | "trunk_link" | "primary_link" | "secondary_link" | "tertiary_link" => {
+            40.0
+        }
         "unclassified" | "residential" => 30.0,
         "living_street" | "service" => 15.0,
         _ => return None, // footway, cycleway 등 차량 불가
@@ -47,7 +49,12 @@ pub fn load(path: impl AsRef<Path>) -> Result<RoadGraph, osmpbf::Error> {
             for (k, v) in w.tags() {
                 match k {
                     "highway" => highway = default_speed(v),
-                    "maxspeed" => maxspeed = v.split_whitespace().next().and_then(|s| s.parse::<f64>().ok()),
+                    "maxspeed" => {
+                        maxspeed = v
+                            .split_whitespace()
+                            .next()
+                            .and_then(|s| s.parse::<f64>().ok())
+                    }
                     "oneway" => {
                         oneway = match v {
                             "yes" | "true" | "1" => Oneway::Forward,
@@ -60,7 +67,11 @@ pub fn load(path: impl AsRef<Path>) -> Result<RoadGraph, osmpbf::Error> {
                 }
             }
             if let Some(speed) = highway {
-                ways.push(Way { refs: w.refs().collect(), speed_kmh: maxspeed.unwrap_or(speed), oneway });
+                ways.push(Way {
+                    refs: w.refs().collect(),
+                    speed_kmh: maxspeed.unwrap_or(speed),
+                    oneway,
+                });
             }
         }
     })?;

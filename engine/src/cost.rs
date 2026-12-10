@@ -79,7 +79,10 @@ pub struct Weights {
 
 impl Default for Weights {
     fn default() -> Self {
-        Self { drive: 1.0, wait: 1.0 }
+        Self {
+            drive: 1.0,
+            wait: 1.0,
+        }
     }
 }
 
@@ -96,7 +99,13 @@ pub fn t_wait(h: &Hospital, ktas: u8) -> f64 {
 
 /// P_resource: 필수 자원 하나라도 없거나 병상이 없으면 무한대.
 pub fn p_resource(h: &Hospital, p: &Patient) -> f64 {
-    if h.available_beds == 0 || !p.symptom.required().iter().all(|c| h.capabilities.contains(c)) {
+    if h.available_beds == 0
+        || !p
+            .symptom
+            .required()
+            .iter()
+            .all(|c| h.capabilities.contains(c))
+    {
         f64::INFINITY
     } else {
         0.0
@@ -132,16 +141,25 @@ mod tests {
 
     #[test]
     fn missing_resource_is_infinite() {
-        let p = Patient { ktas: 2, symptom: Symptom::Stroke };
+        let p = Patient {
+            ktas: 2,
+            symptom: Symptom::Stroke,
+        };
         assert!(p_resource(&hosp(0, &[Capability::Ct]), &p).is_infinite());
-        assert_eq!(p_resource(&hosp(0, &[Capability::Ct, Capability::Neurosurgeon]), &p), 0.0);
+        assert_eq!(
+            p_resource(&hosp(0, &[Capability::Ct, Capability::Neurosurgeon]), &p),
+            0.0
+        );
     }
 
     #[test]
     fn full_hospital_is_infinite() {
         let mut h = hosp(0, &[]);
         h.available_beds = 0;
-        let p = Patient { ktas: 3, symptom: Symptom::General };
+        let p = Patient {
+            ktas: 3,
+            symptom: Symptom::General,
+        };
         assert!(cost(Weights::default(), 100.0, &h, &p).is_infinite());
     }
 }

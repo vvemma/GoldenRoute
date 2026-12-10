@@ -1,0 +1,36 @@
+# Copilot 코딩 에이전트가 작업을 시작하기 전에 도는 준비 단계.
+# 잡 이름은 반드시 copilot-setup-steps 여야 한다.
+name: copilot-setup-steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: state/go.mod
+          cache-dependency-path: state/go.sum
+      - run: go mod download
+        working-directory: state
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fetch
+        working-directory: engine
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci
+        working-directory: dashboard

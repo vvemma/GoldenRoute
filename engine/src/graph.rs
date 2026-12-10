@@ -27,7 +27,10 @@ pub struct RoadGraph {
 
 impl RoadGraph {
     pub fn new() -> Self {
-        Self { siren_factor: 1.15, ..Default::default() }
+        Self {
+            siren_factor: 1.15,
+            ..Default::default()
+        }
     }
 
     pub fn add_node(&mut self, p: LatLng) -> NodeIndex {
@@ -36,9 +39,23 @@ impl RoadGraph {
 
     pub fn add_road(&mut self, a: NodeIndex, b: NodeIndex, speed_kmh: f64, oneway: bool) {
         let length_m = haversine(self.g[a], self.g[b]);
-        self.g.add_edge(a, b, Road { length_m, speed_kmh });
+        self.g.add_edge(
+            a,
+            b,
+            Road {
+                length_m,
+                speed_kmh,
+            },
+        );
         if !oneway {
-            self.g.add_edge(b, a, Road { length_m, speed_kmh });
+            self.g.add_edge(
+                b,
+                a,
+                Road {
+                    length_m,
+                    speed_kmh,
+                },
+            );
         }
     }
 
@@ -75,7 +92,10 @@ impl RoadGraph {
         let mut remaining = want.len();
         let mut heap = BinaryHeap::new();
         dist[src.index()] = 0.0;
-        heap.push(State { cost: 0.0, node: src });
+        heap.push(State {
+            cost: 0.0,
+            node: src,
+        });
 
         while let Some(State { cost, node }) = heap.pop() {
             if cost > dist[node.index()] {
@@ -92,7 +112,10 @@ impl RoadGraph {
                 let t = e.target().index();
                 if next < dist[t] {
                     dist[t] = next;
-                    heap.push(State { cost: next, node: e.target() });
+                    heap.push(State {
+                        cost: next,
+                        node: e.target(),
+                    });
                 }
             }
         }
@@ -108,7 +131,10 @@ impl RoadGraph {
         let mut ids = Vec::with_capacity(n * n);
         for i in 0..n {
             for j in 0..n {
-                ids.push(rg.add_node(LatLng { lat: origin.lat + i as f64 * dlat, lng: origin.lng + j as f64 * dlng }));
+                ids.push(rg.add_node(LatLng {
+                    lat: origin.lat + i as f64 * dlat,
+                    lng: origin.lng + j as f64 * dlng,
+                }));
             }
         }
         for i in 0..n {
@@ -154,7 +180,8 @@ impl PartialOrd for State {
 pub fn haversine(a: LatLng, b: LatLng) -> f64 {
     const R: f64 = 6_371_008.8;
     let (dlat, dlng) = ((b.lat - a.lat).to_radians(), (b.lng - a.lng).to_radians());
-    let h = (dlat / 2.0).sin().powi(2) + a.lat.to_radians().cos() * b.lat.to_radians().cos() * (dlng / 2.0).sin().powi(2);
+    let h = (dlat / 2.0).sin().powi(2)
+        + a.lat.to_radians().cos() * b.lat.to_radians().cos() * (dlng / 2.0).sin().powi(2);
     2.0 * R * h.sqrt().asin()
 }
 
@@ -164,7 +191,10 @@ mod tests {
 
     #[test]
     fn arterial_beats_side_street() {
-        let origin = LatLng { lat: 37.50, lng: 127.00 };
+        let origin = LatLng {
+            lat: 37.50,
+            lng: 127.00,
+        };
         let (rg, ids) = RoadGraph::synthetic_grid(origin, 21, 100.0);
         // (1,0) → (1,20): 이면도로 직진 2km vs 간선도로(0행) 우회 2.2km
         let src = ids[21];
@@ -176,7 +206,10 @@ mod tests {
 
     #[test]
     fn congestion_slows_route() {
-        let origin = LatLng { lat: 37.50, lng: 127.00 };
+        let origin = LatLng {
+            lat: 37.50,
+            lng: 127.00,
+        };
         let (mut rg, ids) = RoadGraph::synthetic_grid(origin, 3, 100.0);
         let before = rg.travel_times(ids[0], &[ids[2]])[0];
         let edges: Vec<_> = rg.g.edge_indices().collect();
@@ -190,8 +223,14 @@ mod tests {
     #[test]
     fn unreachable_is_infinite() {
         let mut rg = RoadGraph::new();
-        let a = rg.add_node(LatLng { lat: 37.5, lng: 127.0 });
-        let b = rg.add_node(LatLng { lat: 37.6, lng: 127.0 });
+        let a = rg.add_node(LatLng {
+            lat: 37.5,
+            lng: 127.0,
+        });
+        let b = rg.add_node(LatLng {
+            lat: 37.6,
+            lng: 127.0,
+        });
         rg.add_road(b, a, 30.0, true); // b → a 일방통행만
         assert!(rg.travel_times(a, &[b])[0].is_infinite());
     }

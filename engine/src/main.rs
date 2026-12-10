@@ -30,14 +30,38 @@ fn main() {
     let rg = match std::env::args().nth(1) {
         Some(path) => osm::load(&path).expect("OSM PBF 읽기 실패"),
         // 강남·서초 일대 크기: 150×150 교차점, 간격 100m ≈ 15km × 15km
-        None => RoadGraph::synthetic_grid(LatLng { lat: 37.45, lng: 126.95 }, 150, 100.0).0,
+        None => {
+            RoadGraph::synthetic_grid(
+                LatLng {
+                    lat: 37.45,
+                    lng: 126.95,
+                },
+                150,
+                100.0,
+            )
+            .0
+        }
     };
-    println!("graph: {} nodes, {} edges, loaded in {:?}", rg.node_count(), rg.edge_count(), t0.elapsed());
+    println!(
+        "graph: {} nodes, {} edges, loaded in {:?}",
+        rg.node_count(),
+        rg.edge_count(),
+        t0.elapsed()
+    );
 
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
     let nodes: Vec<_> = rg.g.node_indices().collect();
     use Capability::*;
-    let all = [Ct, Mri, Angiography, Ecmo, Ventilator, TraumaSurgeon, Neurosurgeon, Cardiologist];
+    let all = [
+        Ct,
+        Mri,
+        Angiography,
+        Ecmo,
+        Ventilator,
+        TraumaSurgeon,
+        Neurosurgeon,
+        Cardiologist,
+    ];
     let hospitals: Vec<Hospital> = (0..40)
         .map(|i| Hospital {
             id: format!("H{i:02}"),
@@ -50,12 +74,21 @@ fn main() {
         })
         .collect();
 
-    let symptoms = [Symptom::CardiacArrest, Symptom::Stroke, Symptom::MajorTrauma, Symptom::Stemi, Symptom::General];
+    let symptoms = [
+        Symptom::CardiacArrest,
+        Symptom::Stroke,
+        Symptom::MajorTrauma,
+        Symptom::Stemi,
+        Symptom::General,
+    ];
     let mut lat_us = Vec::with_capacity(1000);
     let mut no_candidate = 0;
     for _ in 0..1000 {
         let from = nodes[rng.below(nodes.len())];
-        let p = Patient { ktas: 1 + rng.below(5) as u8, symptom: symptoms[rng.below(symptoms.len())] };
+        let p = Patient {
+            ktas: 1 + rng.below(5) as u8,
+            symptom: symptoms[rng.below(symptoms.len())],
+        };
         let t = Instant::now();
         let r = rank(&rg, from, &p, &hospitals, Weights::default());
         lat_us.push(t.elapsed().as_micros() as u64);
