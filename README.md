@@ -95,7 +95,7 @@ http://localhost:5173 을 연다. 백엔드 없이 화면만 볼 때는 http://l
 - [x] 모노레포 뼈대, 로컬 인프라
 - [x] 병상 선점 Lua 스크립트 + 동시성·TTL·승계 테스트 (6~8주차 핵심을 앞당김)
 - [x] 비용 함수·순위 산정, 합성 격자 벤치마크 (3~5주차 일부)
-- [x] OSM PBF 로더 (실제 데이터로는 아직 미검증)
+- [x] OSM PBF 로더 — 서울 실데이터 18만 교차점, 배차 p99 ≈ 60–65ms (`docs/osm.md`)
 - [x] 공공데이터포털 응급의료기관 API 연동 (1~2주차)
 - [ ] H3 인덱싱 (1~2주차)
 - [x] Redpanda 연동: `hospital.events`·`dispatch.events`·`telemetry.gps` 소비 → 노쇼 워커, `bed.events` 발행, `telemsim` 종단 간 검증
