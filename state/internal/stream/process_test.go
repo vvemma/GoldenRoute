@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/goldenroute/state/internal/bed"
 	"github.com/twmb/franz-go/pkg/kgo"
@@ -99,5 +100,32 @@ func TestProcessFetchesParallel(t *testing.T) {
 	}
 	if sink.flushes != 1 {
 		t.Fatalf("flushes = %d, want 1", sink.flushes)
+	}
+}
+
+// 병상 1개를 두고 다른 파티션의 두 구급차가 경쟁하면 먼저 생산된 배차가 이긴다.
+// 병원 등록도 같은 단위라 뒤이은 배차보다 먼저 처리된다.
+func TestProcessFetchesFirstComeFirstServed(t *testing.T) {
+	for trial := 0; trial < 20; trial++ {
+		w, _ := setup(t)
+		w.Sink = &lockedSink{}
+		ctx := context.Background()
+		at := func(r *kgo.Record, ms int) *kgo.Record {
+			r.Timestamp = t0.Add(time.Duration(ms) * time.Millisecond)
+			return r
+		}
+		reg := at(keyed(rec(t, TopicHospital, HospitalStatus{HospitalID: "SNUH", Capacity: 1}), "SNUH"), 0)
+		a1 := at(keyed(rec(t, TopicDispatch, assign("A1", "r1", 3)), "A1"), 1)
+		a2 := at(keyed(rec(t, TopicDispatch, assign("A2", "r2", 3)), "A2"), 2)
+		fetches := kgo.Fetches{{Topics: []kgo.FetchTopic{
+			{Topic: TopicDispatch, Partitions: []kgo.FetchPartition{{Partition: 1, Records: []*kgo.Record{a2}}, {Partition: 0, Records: []*kgo.Record{a1}}}},
+			{Topic: TopicHospital, Partitions: []kgo.FetchPartition{{Partition: 0, Records: []*kgo.Record{reg}}}},
+		}}}
+		ProcessFetches(ctx, fetches, w, slog.New(slog.NewTextHandler(io.Discard, nil)))
+		m1, _ := w.Store.Reservation(ctx, "SNUH", "r1")
+		m2, _ := w.Store.Reservation(ctx, "SNUH", "r2")
+		if m1["state"] != bed.SoftLocked || m2["state"] != bed.Queued {
+			t.Fatalf("trial %d: r1=%q r2=%q, want SOFT_LOCKED/QUEUED", trial, m1["state"], m2["state"])
+		}
 	}
 }

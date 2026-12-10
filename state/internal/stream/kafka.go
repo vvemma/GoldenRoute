@@ -2,10 +2,12 @@ package stream
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"os"
+	"sort"
 	"sync"
 	"time"
 
@@ -19,11 +21,14 @@ type flusher interface{ Flush(context.Context) error }
 // 처리 후에만 오프셋을 표시(at-least-once)하므로 Worker 의 처리는 멱등이어야 한다
 // (Reserve 는 예약 ID 로 멱등, Confirm·Release 는 이미 넘어간 상태면 no-op).
 //
-// 한 번 가져온 배치 안에서 레코드 키(구급차·병원 ID)별로 병렬 처리한다. 같은 키의 레코드는
-// 같은 파티션에 들어오고 여기서도 순서대로 처리되므로 키 단위 순서는 그대로다. 서로 다른 키
-// 사이(예: 같은 병원의 마지막 병상을 노리는 두 구급차)의 처리 순서는 오프셋 순서와 다를 수 있다.
-// 선점은 Lua 로 원자적이라 병상 수를 넘지 않고, 대기열은 KTAS 우선이라 결과의 공정성은 유지된다.
-// 서로 다른 토픽 사이의 순서는 원래도 보장하지 않았다(트랙이 아직 없는 텔레메트리는 무시된다).
+// 한 번 가져온 배치를 "순서 단위"로 묶어 단위끼리는 병렬로, 단위 안에서는 순서대로 처리한다.
+//   - dispatch.events·hospital.events → 병원 ID. 병상 경쟁의 단위가 병원이므로, 같은 병원을 노리는
+//     배차는 파티션이 달라도 생산 시각 순서(선착순)로 처리되고, 병원 등록이 그 뒤 배차보다 먼저 처리된다.
+//     같은 구급차의 assign → cancel 도 같은 병원이라 순서가 지켜진다.
+//   - telemetry.gps → 구급차 ID.
+//
+// 선점은 Lua 로 원자적이라 어떤 경우에도 병상 수를 넘지 않는다. 구급차의 배차와 텔레메트리처럼 서로 다른
+// 단위 사이의 순서는 보장하지 않는다(원래도 토픽이 달라 보장되지 않았고, 트랙이 없는 텔레메트리는 무시된다).
 func Consume(ctx context.Context, cl *kgo.Client, w *Worker, log *slog.Logger) {
 	for {
 		fetches := cl.PollFetches(ctx)
@@ -42,22 +47,24 @@ func Consume(ctx context.Context, cl *kgo.Client, w *Worker, log *slog.Logger) {
 // MaxParallel 은 한 배치에서 동시에 처리할 키 그룹 수의 상한이다(Redis 연결 풀 기본 크기 이하).
 var MaxParallel = 64
 
-// ProcessFetches 는 배치를 키별로 병렬 처리하고, 비동기 Sink 면 발행 완료까지 기다린다.
+// ProcessFetches 는 배치를 순서 단위별로 병렬 처리하고, Sink 가 flusher 면 배치 끝에 발행을 마무리한다.
 func ProcessFetches(ctx context.Context, fetches kgo.Fetches, w *Worker, log *slog.Logger) {
+	idx := map[string]int{}
 	var groups [][]*kgo.Record
-	fetches.EachPartition(func(p kgo.FetchTopicPartition) {
-		idx := map[string]int{}
-		for _, r := range p.Records {
-			k := string(r.Key)
-			i, ok := idx[k]
-			if !ok {
-				i = len(groups)
-				idx[k] = i
-				groups = append(groups, nil)
-			}
-			groups[i] = append(groups[i], r)
+	fetches.EachRecord(func(r *kgo.Record) {
+		k := orderKey(r)
+		i, ok := idx[k]
+		if !ok {
+			i = len(groups)
+			idx[k] = i
+			groups = append(groups, nil)
 		}
+		groups[i] = append(groups[i], r)
 	})
+	for _, g := range groups {
+		// 파티션이 섞인 단위는 생산 시각 순으로. 같은 파티션 안의 순서는 안정 정렬로 보존된다.
+		sort.SliceStable(g, func(i, j int) bool { return g[i].Timestamp.Before(g[j].Timestamp) })
+	}
 	sem := make(chan struct{}, MaxParallel)
 	var wg sync.WaitGroup
 	for _, g := range groups {
@@ -76,6 +83,20 @@ func ProcessFetches(ctx context.Context, fetches kgo.Fetches, w *Worker, log *sl
 			log.Error("flush bed.events", "err", err)
 		}
 	}
+}
+
+// orderKey 는 레코드의 순서 단위다. 병원 ID 를 못 읽으면 레코드 키로 대신한다.
+func orderKey(r *kgo.Record) string {
+	switch r.Topic {
+	case TopicDispatch, TopicHospital:
+		var v struct {
+			HospitalID string `json:"hospitalId"`
+		}
+		if json.Unmarshal(r.Value, &v) == nil && v.HospitalID != "" {
+			return "H:" + v.HospitalID
+		}
+	}
+	return r.Topic + ":" + string(r.Key)
 }
 
 func handleWithRetry(ctx context.Context, w *Worker, r *kgo.Record, log *slog.Logger) {
