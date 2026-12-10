@@ -23,7 +23,7 @@ func main() {
 	sens := flag.Bool("sensitivity", false, "보고 지연·선점 위반 민감도 표")
 	flag.Parse()
 	if *sens {
-		sensitivity(*seeds)
+		sensitivity(*seeds, *asJSON)
 		return
 	}
 
@@ -107,7 +107,12 @@ func rel(base, v float64) string {
 }
 
 // sensitivity 는 GoldenRoute 의 전제(병원이 즉시 정확히 보고하고 선점을 지킨다)를 깨뜨려 본다.
-func sensitivity(seeds int) {
+func sensitivity(seeds int, asJSON bool) {
+	type sensitivityRow struct {
+		ReportLagMinutes float64         `json:"reportLagMinutes"`
+		ViolationRate    float64         `json:"violationRate"`
+		Golden           []absim.Metrics `json:"goldenroute"`
+	}
 	cfg := absim.ScenarioConfig{Name: "야간 포화", Duration: 8 * time.Hour, IncidentsPerMin: 0.35, CancelRate: 0.03, WalkInScale: 1.6}
 	var scs []absim.Scenario
 	var base []absim.Metrics
@@ -118,10 +123,13 @@ func sensitivity(seeds int) {
 		base = append(base, absim.Measure(absim.RunBaseline(sc)))
 	}
 	b := mean(base)
-	fmt.Printf("\n## 민감도: %s (시드 %d개 평균)\n\n", cfg.Name, seeds)
-	fmt.Println("| 보고 지연 | 선점 위반 | 재이송률 | 건당 재이송 | 골든타임 준수율 | 처치까지 p90 |")
-	fmt.Println("|---:|---:|---:|---:|---:|---:|")
-	fmt.Printf("| Baseline | | %.1f%% | %.2f | %.1f%% | %.1f분 |\n", b.redirect*100, b.redirects, b.golden*100, b.p90)
+	if !asJSON {
+		fmt.Printf("\n## 민감도: %s (시드 %d개 평균)\n\n", cfg.Name, seeds)
+		fmt.Println("| 보고 지연 | 선점 위반 | 재이송률 | 건당 재이송 | 골든타임 준수율 | 처치까지 p90 |")
+		fmt.Println("|---:|---:|---:|---:|---:|---:|")
+		fmt.Printf("| Baseline | | %.1f%% | %.2f | %.1f%% | %.1f분 |\n", b.redirect*100, b.redirects, b.golden*100, b.p90)
+	}
+	var rows []sensitivityRow
 	for _, lag := range []time.Duration{0, 5 * time.Minute, 15 * time.Minute, 30 * time.Minute} {
 		for _, v := range []float64{0, 0.1, 0.3} {
 			var ms []absim.Metrics
@@ -132,8 +140,24 @@ func sensitivity(seeds int) {
 				}
 				ms = append(ms, absim.Measure(g))
 			}
-			g := mean(ms)
-			fmt.Printf("| %.0f분 | %.0f%% | %.1f%% | %.2f | %.1f%% | %.1f분 |\n", lag.Minutes(), v*100, g.redirect*100, g.redirects, g.golden*100, g.p90)
+			if asJSON {
+				rows = append(rows, sensitivityRow{ReportLagMinutes: lag.Minutes(), ViolationRate: v, Golden: ms})
+			} else {
+				g := mean(ms)
+				fmt.Printf("| %.0f분 | %.0f%% | %.1f%% | %.2f | %.1f%% | %.1f분 |\n", lag.Minutes(), v*100, g.redirect*100, g.redirects, g.golden*100, g.p90)
+			}
+		}
+	}
+	if asJSON {
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(struct {
+			Scenario string           `json:"scenario"`
+			Seeds    int              `json:"seeds"`
+			Baseline []absim.Metrics  `json:"baseline"`
+			Results  []sensitivityRow `json:"results"`
+		}{cfg.Name, seeds, base, rows}); err != nil {
+			log.Fatal(err)
 		}
 	}
 }
