@@ -49,8 +49,26 @@ fn main() {
         t0.elapsed()
     );
 
-    let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
     let nodes: Vec<_> = rg.g.node_indices().collect();
+    let mut snap_rng = Rng(0x1234_5678_9ABC_DEF0);
+    let mut snap_ns = Vec::with_capacity(10_000);
+    for _ in 0..10_000 {
+        let mut p = rg.g[nodes[snap_rng.below(nodes.len())]];
+        p.lat += (snap_rng.below(1000) as f64 / 1000.0 - 0.5) * 0.001;
+        p.lng += (snap_rng.below(1000) as f64 / 1000.0 - 0.5) * 0.001;
+        let t = Instant::now();
+        std::hint::black_box(rg.nearest_node(std::hint::black_box(p)));
+        snap_ns.push(t.elapsed().as_nanos());
+    }
+    snap_ns.sort_unstable();
+    println!(
+        "nearest_node x{}: p50 {:.2}us  p99 {:.2}us",
+        snap_ns.len(),
+        snap_ns[4999] as f64 / 1000.0,
+        snap_ns[9899] as f64 / 1000.0,
+    );
+
+    let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
     use Capability::*;
     let all = [
         Ct,

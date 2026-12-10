@@ -112,5 +112,6 @@ pub fn load(path: impl AsRef<Path>) -> Result<RoadGraph, osmpbf::Error> {
             }
         }
     }
+    rg.build_index();
     Ok(rg)
 }

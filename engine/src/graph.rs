@@ -3,6 +3,8 @@ use petgraph::visit::EdgeRef;
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap};
 
+use crate::spatial::SpatialIndex;
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LatLng {
     pub lat: f64,
@@ -23,6 +25,7 @@ pub struct RoadGraph {
     pub congestion: HashMap<EdgeIndex, f64>,
     /// 긴급차량 우선신호·양보로 얻는 속도 배율.
     pub siren_factor: f64,
+    spatial: Option<SpatialIndex>,
 }
 
 impl RoadGraph {
@@ -34,7 +37,13 @@ impl RoadGraph {
     }
 
     pub fn add_node(&mut self, p: LatLng) -> NodeIndex {
+        self.spatial = None;
         self.g.add_node(p)
+    }
+
+    /// 노드 추가 또는 공개 그래프의 좌표 변경이 끝난 뒤 공간 인덱스를 다시 만든다.
+    pub fn build_index(&mut self) {
+        self.spatial = SpatialIndex::build(&self.g);
     }
 
     pub fn add_road(&mut self, a: NodeIndex, b: NodeIndex, speed_kmh: f64, oneway: bool) {
@@ -73,8 +82,15 @@ impl RoadGraph {
         r.length_m / (r.speed_kmh / 3.6 * self.siren_factor) * jam
     }
 
-    /// 가장 가까운 노드(선형 탐색). 9주차 이후 H3 셀 버킷 또는 R-tree 로 교체.
+    /// 가장 가까운 노드. 인덱스가 없으면 선형 탐색한다.
     pub fn nearest_node(&self, p: LatLng) -> Option<NodeIndex> {
+        if let Some(index) = &self.spatial {
+            if index.node_count() == self.g.node_count() {
+                if let Some(result) = index.nearest(&self.g, p) {
+                    return result;
+                }
+            }
+        }
         self.g
             .node_indices()
             .min_by(|&a, &b| haversine(self.g[a], p).total_cmp(&haversine(self.g[b], p)))
@@ -150,6 +166,7 @@ impl RoadGraph {
                 }
             }
         }
+        rg.build_index();
         (rg, ids)
     }
 }
@@ -188,6 +205,111 @@ pub fn haversine(a: LatLng, b: LatLng) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn linear_nearest(rg: &RoadGraph, p: LatLng) -> Option<NodeIndex> {
+        rg.g.node_indices()
+            .min_by(|&a, &b| haversine(rg.g[a], p).total_cmp(&haversine(rg.g[b], p)))
+    }
+
+    #[test]
+    fn indexed_nearest_matches_linear_on_random_grid_points() {
+        let origin = LatLng {
+            lat: 37.45,
+            lng: 126.95,
+        };
+        let (rg, _) = RoadGraph::synthetic_grid(origin, 100, 100.0);
+        let mut seed = 0x9E37_79B9_7F4A_7C15_u64;
+        let mut random = || {
+            seed ^= seed >> 12;
+            seed ^= seed << 25;
+            seed ^= seed >> 27;
+            (seed.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 11) as f64 / (1_u64 << 53) as f64
+        };
+        for _ in 0..1000 {
+            let p = LatLng {
+                lat: origin.lat + (random() * 1.4 - 0.2) * 0.09,
+                lng: origin.lng + (random() * 1.4 - 0.2) * 0.115,
+            };
+            assert_eq!(rg.nearest_node(p), linear_nearest(&rg, p), "{p:?}");
+        }
+    }
+
+    #[test]
+    fn nearest_handles_empty_distant_ties_and_rebuilds() {
+        let mut rg = RoadGraph::new();
+        let p = LatLng {
+            lat: 37.5,
+            lng: 127.0,
+        };
+        rg.build_index();
+        assert_eq!(rg.nearest_node(p), None);
+        let first = rg.add_node(p);
+        rg.add_node(p);
+        rg.build_index();
+        assert_eq!(rg.nearest_node(p), Some(first));
+        for far in [
+            LatLng { lat: 0.0, lng: 0.0 },
+            LatLng {
+                lat: -37.5,
+                lng: -53.0,
+            },
+            LatLng {
+                lat: 90.0,
+                lng: 180.0,
+            },
+        ] {
+            assert_eq!(rg.nearest_node(far), linear_nearest(&rg, far));
+        }
+        let new = rg.add_node(LatLng { lat: 0.0, lng: 0.0 });
+        assert_eq!(rg.nearest_node(LatLng { lat: 0.0, lng: 0.0 }), Some(new));
+        rg.build_index();
+        assert_eq!(rg.nearest_node(LatLng { lat: 0.0, lng: 0.0 }), Some(new));
+    }
+
+    #[test]
+    fn nearest_handles_invalid_coordinates_and_direct_node_addition() {
+        let mut rg = RoadGraph::new();
+        let p = LatLng { lat: 0.0, lng: 0.0 };
+        rg.add_node(p);
+        rg.build_index();
+        let added = rg.g.add_node(LatLng { lat: 1.0, lng: 1.0 });
+        assert_eq!(rg.nearest_node(rg.g[added]), Some(added));
+        rg.build_index();
+        let invalid = LatLng {
+            lat: f64::NAN,
+            lng: 0.0,
+        };
+        assert_eq!(rg.nearest_node(invalid), linear_nearest(&rg, invalid));
+        rg.add_node(invalid);
+        rg.build_index();
+        assert_eq!(rg.nearest_node(p), linear_nearest(&rg, p));
+    }
+
+    #[test]
+    fn indexed_nearest_matches_linear_on_sparse_global_graph() {
+        let mut seed = 0xD1B5_4A32_D192_ED03_u64;
+        let mut random = || {
+            seed ^= seed >> 12;
+            seed ^= seed << 25;
+            seed ^= seed >> 27;
+            (seed.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 11) as f64 / (1_u64 << 53) as f64
+        };
+        let mut rg = RoadGraph::new();
+        for _ in 0..2000 {
+            rg.add_node(LatLng {
+                lat: random() * 180.0 - 90.0,
+                lng: random() * 360.0 - 180.0,
+            });
+        }
+        rg.build_index();
+        for _ in 0..300 {
+            let p = LatLng {
+                lat: random() * 180.0 - 90.0,
+                lng: random() * 360.0 - 180.0,
+            };
+            assert_eq!(rg.nearest_node(p), linear_nearest(&rg, p), "{p:?}");
+        }
+    }
 
     #[test]
     fn arterial_beats_side_street() {
